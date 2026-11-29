@@ -8,6 +8,13 @@
 \usepackage{array}
 \usepackage{enumitem}
 \usepackage{pgfplots}
+\usepackage{graphicx}
+\graphicspath{{results/eda/figures/}}
+\newcommand{\edafig}[5]{%
+  \subsection*{#3}
+  \begin{center}\includegraphics[width=#2\textwidth]{#1}\end{center}
+  \begin{layman}\small #4\end{layman}
+  \begin{technical}\small #5\end{technical}}
 \usepackage[most]{tcolorbox}
 \usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
 \pgfplotsset{compat=1.16}
@@ -190,6 +197,10 @@ CRPS skill vs climatology, E2015, univariate runs (higher is better, 0 = climato
 Only a handful of drought months per horizon (16, 12 and 9 for E2015), one event, no significance tests yet. Persistence has the highest 1-month hit rate (75\%) simply because droughts last for months. Do not over-read the ranking between models.
 \end{caution}
 
+\begin{caution}
+The EDA (next part of this brief) shows that 2015--16 was a \emph{mild, patchy} drought in this dataset: only 11\% of region-months reached SPI $\le -1$, versus 54\% in 1997--98. So E2015 is a hard, low-signal test, and detection scores from it will be noisy.
+\end{caution}
+
 \section{Live forecast and policy layer}
 
 \begin{layman}
@@ -206,6 +217,89 @@ We will publish what the models predict for Nov 2026 -- Jan 2027 \emph{before} t
 \end{enumerate}
 \end{technical}
 
+\clearpage
+\section{Exploratory data analysis: reading the graphs}
+
+EDA means \emph{exploratory data analysis}: looking at the data before modelling, to find out what is in it and what could mislead us. The figures below are from \texttt{results/eda/figures/} and are produced by \texttt{src/eda.py}. Full write-up: \texttt{results/eda/EDA\_REPORT.md}.
+
+\begin{caution}
+All graphs cover \textbf{11 of 17 regions}: CAR, MIMAROPA, NCR, R01, R02, R03, R4A, R05, R06, R07, R08. All of Mindanao (R09--R13, BARMM) is missing, so nothing here says anything about it.
+\end{caution}
+
+\subsection*{The five things the EDA tells us}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}>{\bfseries}p{3.4cm} p{6.0cm} p{6.0cm}@{}}
+\toprule
+Finding & Plain words & What we do about it \\
+\midrule
+1. Old ERA5 data is shaky & The rainfall record before about 1979 looks artificially dry in the 1960s. & Treat E1982 as optional; flag E1997 as partly affected; use CHIRPS in the paper. \\
+2. Events differ in strength & 1997--98 was a severe drought; 2015--16 was mild and patchy. & Report the base rate of droughts next to every hit rate. \\
+3. ONI carries signal & El Ni\~no warmth today goes with drier months 2--4 months later. & Keep the +ONI runs; use ONI only up to $t{-}1$. \\
+4. Regions move together in groups & North Luzon, Visayas and the south behave like three blocs. & ``17 regions'' is fewer than 17 independent samples. \\
+5. SPI has extreme tails & A few values reach $-4$ or $-5$ and would dominate the error. & Cap SPI at $\pm 3$ in the scoring code (not in \texttt{spi.py}). \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\edafig{01_spi3_heatmaps_events.png}{0.97}{Fig.\ 1 --- Which regions were dry, and when? (SPI-3 heatmaps)}
+{Each row is a region, each column a month. \textbf{Brown means dry, blue-green means wet}, and the darker the colour the stronger it is. Look at the four panels: in 1997--98 almost the whole map turns brown for months. In 1982--83 the Visayas (R05--R08) are the darkest. In 2015--16 there are only scattered brown patches, and in the neutral year the map is mostly pale or green.}
+{SPI-3 by region and target month, each event with its own 30-year reference period (leakage rule~1). Colour scale is clipped at about $\pm 2.5$, so the darkest cells are even more extreme (minimum $-4.7$). Share of region-months with SPI-3 $\le -1$: 39\% (1982--83), 54\% (1997--98), 11\% (2015--16), 3\% (neutral). \textbf{So what:} E2015 is a weak test of detection, and a hit rate from one event cannot be compared with another.}
+
+\clearpage
+\edafig{02_precip_temp_anomalies_events.png}{0.97}{Fig.\ 2 --- How much less rain, and how much hotter?}
+{Top row: rainfall compared with normal, in percent (below the red line means drier than usual). Bottom row: temperature compared with normal, in degrees. Thin grey lines are individual regions and the \textbf{thick black line is the middle region}. In 1982--83 and 1997--98 the middle line sits far below zero for many months (rainfall down by half or more at the worst). In 2015--16 it dips only briefly. Temperature is warmer than normal in every event, and also a bit in the neutral window.}
+{Monthly anomalies relative to the event-specific reference climatology. Median event-window precipitation anomaly: $-15\%$ (1982--83), $-34\%$ (1997--98), $-7\%$ (2015--16), $+6\%$ (neutral). Median temperature anomaly: $+0.41$, $+0.66$, $+0.64$, $+0.38\,^{\circ}$C. \textbf{So what:} SPI only sees rainfall, but heat adds to crop stress, which motivates SPEI in the paper version. Part of the warm anomaly is the long warming trend (+0.2\,$^{\circ}$C per decade), not El~Ni\~no itself.}
+
+\clearpage
+\edafig{03_spi_median_vs_oni_events.png}{0.97}{Fig.\ 3 --- Does the El Ni\~no number line up with dryness?}
+{The \textcolor{red!70!black}{\textbf{red line}} is the El~Ni\~no strength (ONI, right-hand scale). The \textcolor{blue!60!black}{\textbf{blue line}} is the dryness score of the middle region (left-hand scale), and the pale band is the range across regions. The dashed red line marks the drought threshold ($-1$). In each event the red line climbs first, peaks around December, and the blue line sinks \emph{afterwards}. But look at 2015--16: it has the strongest El~Ni\~no (about $+2.6$), yet the blue line barely dips toward $-1$. \textbf{A stronger El~Ni\~no does not automatically mean a worse drought here.}}
+{Median SPI-3 across regions with min--max band, against ONI (right axis). ONI at event peak: 2.14 (Jan 1983), 2.37 (Dec 1997), 2.59 (Dec 2015). The SPI minimum follows the ONI rise by a few months, which is the lead that makes ONI a candidate predictor. The live event is already at ONI $+2.46$ (Sep 2026), above the 1982--83 and 1997--98 peaks. \textbf{So what:} peak ONI alone does not predict local severity, so the live forecast should not be read as ``Super El~Ni\~no $\Rightarrow$ 1997-style drought''.}
+
+\clearpage
+\edafig{04_region_spi_correlation.png}{0.62}{Fig.\ 4 --- Do the regions move together?}
+{Each square says how similar the dryness of two regions is: 1.0 is identical, 0 is unrelated. Dark red means the two regions are dry and wet at the same time. Neighbours match closely: northern Luzon (CAR, R01, R02, R03) at about 0.75--0.9, and the Visayas (R06, R07, R08) at about 0.9. Far-apart regions match much less, for example CAR and R07 at only about 0.3. In effect the country behaves like a few blocs, not 17 separate places.}
+{Pearson correlation of SPI-3 between regions, 1979--2026; mean $r=0.62$, minimum 0.27. This supports pooling regions in the ML models (more training rows), but it also means the effective sample size is smaller than 17 regions, so skill differences between regions should not be over-interpreted.}
+
+\clearpage
+\edafig{05_oni_spi_lag_corr.png}{0.72}{Fig.\ 5 --- How far ahead does El Ni\~no warn us?}
+{The horizontal axis is how many months the El~Ni\~no number comes \emph{before} the dryness score. Each colour tile is how strongly they are linked: \textbf{darker red means that El~Ni\~no warmth goes with drier months}. The darkest tiles sit at about 2--4 months of lead, mostly in the Visayas (R06, R07) and MIMAROPA. Northern Luzon (CAR, R01) is paler: the link is weaker there.}
+{Correlation of ONI$(m-\text{lag})$ with SPI-3$(m)$, 1979--2026. All correlations are negative; the strongest are $r\approx-0.34$ to $-0.58$ at a lag of 2--4 months (R06 and R07 reach $-0.58$), weakest in R01 and CAR ($-0.35$ to $-0.38$). Seasonally the link is strongest for SPI-3 in January--May (up to $r=-0.84$) and vanishes in August--September. This is descriptive only: p-values ignore autocorrelation, and SPI-3 windows overlap by construction. \textbf{Caveat:} a good full-history correlation did not translate to better forecasts in the mild 2015 test (see the ONI results above).}
+
+\clearpage
+\edafig{06_seasonal_cycle.png}{0.97}{Fig.\ 6 --- What is a ``normal'' year in each region?}
+{Left: average rain per month. Right: average temperature per month. The regions fall into two types. \textbf{West Luzon} (R01, NCR, R03) has one sharp wet season, peaking in July--August at about 450--480\,mm in R01, with almost no rain from December to April. The \textbf{Visayas and Bicol} have a flatter year with rain spread out (roughly 200--300\,mm in most months). On the right, CAR is far cooler than every other region because it is in the mountains.}
+{Mean monthly precipitation and temperature per region. Mean annual rainfall ranges from about 1500\,mm (NCR) to 2850\,mm (CAR). West Luzon receives only 16--17\% of its rain in December--May; the Visayas and Bicol receive 36--40\%. \textbf{So what:} SPI is computed per calendar month (each month vs its own norm), so a ``drought'' means very different amounts of missing rain in different regions and seasons. The climate difference is also one reason why one pooled model is imperfect.}
+
+\clearpage
+\edafig{08_distributions.png}{0.95}{Fig.\ 7 --- Does the SPI maths hold up? (distributions)}
+{Left: monthly rainfall. Many months have little rain and a few have a lot, so the shape is lopsided. This is why SPI uses a curve made for lopsided data (gamma). Right: the final dryness score, which should look like a bell curve centred on 0, and it does. The red dashed line is the drought line ($-1$). The left tail is long, with a small bar at the far left (about $-4.7$): these are extreme values.}
+{Left: pooled monthly precipitation, right-skewed (skew 0.4--1.4), consistent with the gamma fit. Right: pooled SPI-3 (E2015 reference applied to the whole series, for display only). Inside each reference window SPI has mean 0.00 and SD 1.00, and $P(\mathrm{SPI}\le-1)=0.164$--$0.171$ against a nominal $0.159$, so the implementation works. The extreme tail comes from a gamma fitted on only about 30 values per calendar month, and the isolated bar at about $-4.7$ is the clip at $H=10^{-6}$. These are not real ``4-sigma'' droughts and would dominate MAE, hence the plan to cap SPI at $\pm3$ in scoring.}
+
+\clearpage
+\edafig{09_annual_trends.png}{0.97}{Fig.\ 8 --- The warning sign: a suspicious long-term pattern}
+{Each line is a region, smoothed over 5 years. Top: yearly rainfall. Bottom: yearly temperature. The orange bands mark the three El~Ni\~no onset years, and the dotted line is 1979, when satellite data started to feed the weather model. Notice that \textbf{every region} loses rainfall from the 1940s to a deep low in the mid-1960s, then recovers. All regions doing the same thing at the same time is a clue that this is a \emph{data problem, not real climate}. Temperature also steps up by about 1\,$^{\circ}$C from the 1940s. The 2020s are the wettest decade of all.}
+{Rainfall relative to 1979--2008: $+10\%$ (1940s), $-8\%$ (1950s), $-24\%$ (1960s), $+3\%$ (1970--78), $+19\%$ (2009--25). The pre-1979 vs 1979--2008 step is significant in 8 of 11 regions. This matches known weakness of the ERA5 back-extension before the satellite era. \textbf{Do not read these trends as climate change.} The Theil--Sen trends since 1979 (+40 to +240\,mm/decade) are pulled up by the wet 2020s.}
+
+\clearpage
+\edafig{10_era5_homogeneity.png}{0.97}{Fig.\ 9 --- A second check that the old data is odd}
+{Left: how often a day counts as ``wet''. Right: the total yearly rainfall that results, averaged by decade. Real climate does not usually jump around like this: the share of wet days swings between about 0.62 and 0.75, and implied yearly rainfall is lowest in the 1960s (about 1700\,mm) and highest in the 2020s (about 2800\,mm). It supports the picture from Fig.~8.}
+{Decadal wet-day share ($\ge1$\,mm) and drizzle share (0.1--1\,mm) over all points, and the implied annual rainfall. The non-physical variation, together with the coherent 1960s trough, indicates ERA5 inhomogeneity before about 1979. \textbf{Consequences:} E1982 targets sit entirely in the pre-satellite period and its SPI reference (1952--81) is affected, and E1997's reference (1967--96) starts inside the trough. Hence E1982 is a sensitivity check only, E1997 is flagged, and CHIRPS (from 1981) is planned for the paper.}
+
+\clearpage
+\edafig{11_psa_rainfed_share.png}{0.97}{Fig.\ 10 --- How much of each region's rice depends on rain?}
+{Each line is a region. The height is the \textbf{share of its rice harvest grown without irrigation} (rainfed), from 1987 to 2025. BARMM is the most rain-dependent at about 70\% and rising. R06 is about half, R08 about 40\%. Many regions have fallen over time (R03 and R4A now have only a few percent rainfed), probably because irrigation expanded. The orange bands are the 1997--98 and 2015--16 events.}
+{Rainfed palay as a share of production by region, from PSA OpenStat (matrix 2E4EVCP0). The share is not static, so exposure should use the recent 3--5 complete years, not a long average (for example R03 went from 20\% to 3\%; BARMM from 58\% to 72\%). \textbf{Important gap:} the regions with the highest rainfed shares (BARMM, R13 at 38\%, R09 at 35\%) are exactly the ones whose weather data is still missing, so the exposure table cannot be completed yet. NCR has no PSA rice data. The latest year (2026) is preliminary.}
+
+\clearpage
+\edafig{12_psa_rainfed_vs_irrigated_gap.png}{0.97}{Fig.\ 11 --- Did rain-fed rice suffer more in El Ni\~no years?}
+{Each bar is one year. It compares how much the rice harvest changed in rain-fed fields versus irrigated fields: \textbf{a bar below zero means rain-fed rice did worse}. The four red bars are El~Ni\~no years (1997, 1998, 2015, 2016). The two 1997--98 bars are among the biggest drops in the whole record ($-10.5$ and $-15.5$ points). The 2015 and 2016 bars are negative too, but no larger than in many ordinary years.}
+{Median over 16 regions of (rainfed $-$ irrigated) year-on-year production change, in percentage points: $-10.5$ (1997), $-15.5$ (1998), $-5.4$ (2015), $-2.7$ (2016), versus a median of $-1.7$ (IQR $-5.5$ to $+1.9$) across the 34 other years. Only 1997 and 1998 lie outside that range, so the evidence for 2015--16 is weak. \textbf{This is association, not a test}: typhoons, prices and policy are not controlled for. PSA starts in 1987, so 1982--83 has no production data.}
+
+\clearpage
 \section{Limitations (to state in the write-up)}
 
 ERA5 tropical rainfall bias; only 1--3 sample points per region; very few independent Super El~Ni\~no events; SPI ignores temperature (SPEI later); exposure is association, not causation; the live forecast covers one event; TimesFM +ONI is not native (last known ONI is carried forward) while Chronos-2 uses ONI as a past covariate, so that comparison is asymmetric. Fine-tuning the TSFMs is future work.

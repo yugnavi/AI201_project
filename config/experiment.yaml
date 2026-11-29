@@ -34,5 +34,5 @@ models:
   tsfm:
     chronos2:  {hf_id: amazon/chronos-2, revision: 29ec3766d36d6f73f0696f85560a422f50e8498c}
     timesfm:   {hf_id: google/timesfm-2.5-200m-pytorch, revision: 1d952420fba87f3c6dee4f240de0f1a0fbc790e3}
-    timestral: {hf_id: mistralai/Timestral-209M, revision: null, optional: true}
+    timestral: {hf_id: mistralai/Timestral-209M, revision: 9874d252ab0aae16f7f7c999f98f98d6ad7d8365, optional: true}
   covariate_runs: [none, oni]            # with and without ONI

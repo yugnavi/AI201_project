@@ -40,7 +40,8 @@ FC_DIR = ROOT / "results" / "forecasts"
 OUT_CSV = ROOT / "results" / f"live_forecast_{LIVE_THROUGH}.csv"
 MANIFEST = ROOT / "results" / "LIVE_MANIFEST.json"
 TSFM_PY = {"chronos2": ROOT / ".venv-chronos" / "bin" / "python",
-           "timesfm": ROOT / ".venv-timesfm" / "bin" / "python"}
+           "timesfm": ROOT / ".venv-timesfm" / "bin" / "python",
+           "timestral": ROOT / ".venv-timestral" / "bin" / "python"}
 CODE_FILES = ["folds.py", "spi.py", "baselines_ml.py", "run_tsfm.py", "score.py", "live_forecast.py",
               "build_monthly.py", "check_data.py"]
 

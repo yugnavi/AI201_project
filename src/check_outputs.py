@@ -53,9 +53,9 @@ log("80% interval width (q0.9-q0.1) by model/run:\n", sp.to_string())
 cnt = fc.groupby(["event", "model", "run"]).agg(rows=("region", "size"), regions=("region", "nunique"),
                                                  origins=("origin", "nunique"), horizons=("horizon", "nunique"))
 cnt.to_csv(TAB / "01_counts.csv")
-log("rows per event/model/run (expected: 11 regions x 11 origins x 3 horizons = 363 for backtests, 33 live):\n",
+log("rows per event/model/run (expected: N regions x 11 origins x 3 horizons for backtests, N x 3 live):\n",
     cnt.reset_index().groupby(["event", "rows"]).size().to_string())
-odd = cnt[(cnt.regions != 11) | (cnt.horizons != 3)]
+odd = cnt[(cnt.regions != cnt.regions.max()) | (cnt.horizons != 3)]
 log("combos with unexpected coverage:", odd.reset_index().values.tolist() if len(odd) else "none")
 log("missing model/run combos per event:")
 combos = fc.groupby("event").apply(lambda g: sorted(set(zip(g.model, g.run))), include_groups=False)

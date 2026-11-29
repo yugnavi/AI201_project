@@ -317,7 +317,7 @@ sp = pd.DataFrame({k: ptr.loc[a:b].mean() for k, (a, b) in {"1940-49": (1940, 19
                    "1960-69": (1960, 1969), "1970-78": (1970, 1978), "1979-2008": (1979, 2008), "2009-2025": (2009, 2025)}.items()}).T
 sp["precip_vs_1979_2008_pct"] = 100 * (sp.precip_mm / sp.loc["1979-2008", "precip_mm"] - 1)
 save(sp, "15c_era5_subperiod_means.csv")
-log("pooled-region ERA5 sub-period means (11 regions):\n", sp.round(2).to_string())
+log(f"pooled-region ERA5 sub-period means ({len(avail)} regions):\n", sp.round(2).to_string())
 
 # Heatmaps
 fig, axes = plt.subplots(2, 2, figsize=(14, 9), sharey=True, constrained_layout=True)
@@ -332,7 +332,7 @@ for ax, (e, v) in zip(axes.ravel(), EVENTS.items()):
     ax.set_yticklabels(S.index)
     ax.set_title(f"{v['label']} (SPI ref {REFS[e][0][:4]}-{REFS[e][1][:4]})")
 fig.colorbar(im, ax=axes, shrink=0.7, label="SPI-3")
-fig.suptitle(f"SPI-3 by region (11 regions with weather; {', '.join(excluded)} not available)")
+fig.suptitle(f"SPI-3 by region ({len(avail)} regions" + (f"; {', '.join(excluded)} not available" if excluded else "") + ")")
 plt.savefig(FIG / "01_spi3_heatmaps_events.png", dpi=130)
 plt.close()
 

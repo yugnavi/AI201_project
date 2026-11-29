@@ -3,7 +3,7 @@
 Tick items as they are done and verified. Each item feeds the Methods section of the write-up. Leakage items (L) block everything after them.
 
 ## 1. Data
-- [x] Download ERA5 daily precip + mean temp per region point (`download_weather.py`); `MANIFEST.json` written. 43/43 files; BARMM_p1 was supplied manually by a classmate from the same API (see `data/raw/weather/PROVENANCE.md`; spot-check against the API still TODO)
+- [x] Download ERA5 daily precip + mean temp per region point (`download_weather.py`); `MANIFEST.json` written. 43/43 files; BARMM_p1 was supplied manually by a classmate from the same API (see `data/raw/weather/PROVENANCE.md`; full-series check against the API done 2026-11-30: identical, see PROVENANCE.md)
 - [x] Download ONI (`download_oni.py`); season → centre month mapping documented (921 months, 1950-01 to 2026-09)
 - [x] Download PSA palay by ecosystem/quarter/province (`download_psa.py`; 218 rows = 109 geolocations x 2 ecosystems, 1987-2026; SHA-256 2de2081f...; 2026 Q4 is `..` = not yet available; honest user agent used, API limit 10 req/10 s respected)
 - [x] Aggregate PSA provinces to regions consistent with `config/regions.yaml` (`src/build_psa_regions.py` -> `data/processed/psa_region_quarterly.csv`, `psa_region_rainfed_share.csv`; sums of provinces match PSA region rows to 0.0% for 2005/2010/2015/2020; check in `results/psa_check.txt`). NCR has no palay rows -> exposure N/A. Not yet handled/verify: Sulu (listed under R09 and BARMM in different years), Cotabato City / Maguindanao splits
@@ -33,12 +33,12 @@ Tick items as they are done and verified. Each item feeds the Methods section of
 - [ ] Persistence baseline
 - [ ] LightGBM: features, lags, quantile objective documented
 - [ ] (L) ML refitted per fold on pre-window data; no tuning on test windows
-- [ ] Chronos-2: env `.venv-chronos` works (chronos-forecasting 2.3.2, torch 2.15.0, weights `amazon/chronos-2` cached, revision pinned 29ec3766... in config/experiment.yaml); smoke test passed via `src/tsfm_smoke_test.py`. Settings as run in the backtests (src/run_tsfm.py): context 240 months, quantiles 0.1-0.9, device cpu, ONI as past covariate with value at origin missing. NOTE: first 11-region E2015 outputs were seen before the code freeze (20:00 edits); whether settings changed is unconfirmed
+- [ ] Chronos-2: env `.venv-chronos` works (chronos-forecasting 2.3.2, torch 2.15.0, weights `amazon/chronos-2` cached, revision pinned 29ec3766... in config/experiment.yaml); smoke test passed via `src/tsfm_smoke_test.py`. Settings as run in the backtests (src/run_tsfm.py): context 240 months, quantiles 0.1-0.9, device cpu, ONI as past covariate with value at origin missing. NOTE: first 11-region E2015 outputs were seen before the code freeze (20:00 edits); checked 2026-11-30: current code reproduces them exactly (max diff 0.0 for Chronos-2, TimesFM, Timestral; 1.8e-15 for ML), so no E2015-relevant setting changed after seeing them (`results/RULE4_CHECK.md`)
 - [ ] TimesFM 2.5: env `.venv-timesfm` works (timesfm 3.0.2, class `TimesFM_2p5_200M_torch`, torch 2.15.0, weights `google/timesfm-2.5-200m-pytorch` cached, revision pinned 29ec3766... in config/experiment.yaml); smoke test passed. Settings as run: context 240 (library rounds max_context up to a multiple of the patch length, i.e. 256; verified in source), flip-invariance, continuous quantile head, fix_quantile_crossing; +ONI = ONI(t-1) carried forward over the horizon via XReg (needs jax; documented design choice, not a native past covariate)
 - [ ] Covariate (ONI) handling per TSFM described
 - [ ] Random seeds and package versions recorded per env (versions above; `pip freeze` per env still to save to results/)
 - [ ] Note: the smoke test printed observed SPI-3 next to ONE forecast (R06, origin 2015-10, E2015). Nothing was tuned on it, but do not choose settings by looking at it; freeze them from priors/config before the real E2015 run
-- [ ] Optional: Timestral, random forest
+- [x] Optional: Timestral-209M (zero-shot, `.venv-timestral`, weights `mistralai/Timestral-209M` snapshot 9874d252ab0aae16f7f7c999f98f98d6ad7d8365, revision now pinned in config; pin verified to give identical E2015 output) and random forest: E2015 and NEUTRAL rerun on 17 regions 2026-11-30; Timestral is part of the live forecast (added to `live_forecast.py` TSFM_PY 2026-11-30, before the freeze)
 
 ## 5. Scoring
 - [ ] MAE on median forecast

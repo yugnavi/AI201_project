@@ -1,0 +1,7 @@
+regions in results: 17 ['BARMM', 'CAR', 'MIMAROPA', 'NCR', 'R01', 'R02', 'R03', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13', 'R4A']
+E2015 h1: n_events=36  univariate model skill range 0.28..0.39; persistence 0.25; clim crps 0.602
+E2015 h2: n_events=32  univariate model skill range 0.04..0.13; persistence -0.12; clim crps 0.580
+E2015 h3: n_events=30  univariate model skill range -0.16..-0.04; persistence -0.47; clim crps 0.569
+NEUTRAL h1: n_events=4  univariate model skill range 0.23..0.31; persistence 0.16; clim crps 0.512
+NEUTRAL h2: n_events=2  univariate model skill range 0.08..0.10; persistence -0.10; clim crps 0.535
+NEUTRAL h3: n_events=3  univariate model skill range -0.01..0.03; persistence -0.28; clim crps 0.598

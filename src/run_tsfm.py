@@ -113,7 +113,7 @@ def run_timestral(folds: list[Fold], use_oni: bool) -> list[dict]:
     from timestral import TimestralForecaster
 
     hf = CFG["models"]["tsfm"]["timestral"]
-    model = TimestralForecaster.from_pretrained(hf["hf_id"], device="cpu")
+    model = TimestralForecaster.from_pretrained(hf["hf_id"], revision=hf.get("revision"), device="cpu")
     ys = [clean_context(f.spi_hist) for f in folds]
     T = max(len(y) for y in ys)
     ctx = np.full((len(folds), T), np.nan, dtype=np.float32)            # left-pad with NaN (= missing)
