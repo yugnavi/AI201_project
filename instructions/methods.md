@@ -46,6 +46,7 @@ Tick items as they are done and verified. Each item feeds the Methods section of
 - [ ] Drought detection at SPI <= -1: hit rate, false alarm rate
 - [ ] Peirce/Hanssen-Kuipers skill (if time)
 - [ ] Skill relative to climatology by horizon × event × model, univariate vs +ONI
+- [x] Bootstrap CIs for skill and Peirce: `src/bootstrap_ci.py`, circular block bootstrap over ORIGIN months (block 3, 5000 reps, regions kept together, model and climatology paired); block-1 sensitivity run; ~11 origins per event so intervals are wide; not a test of generalisation to other events
 - [ ] Per-region results reported
 - [ ] Honest reporting when climatology wins
 
