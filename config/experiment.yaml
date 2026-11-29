@@ -32,7 +32,7 @@ models:
   baselines: [climatology, persistence]
   ml: [lightgbm, random_forest]          # lag features of SPI (+ ONI in the covariate run)
   tsfm:
-    chronos2:  {hf_id: amazon/chronos-2, revision: null}
-    timesfm:   {hf_id: google/timesfm-2.5-200m-pytorch, revision: null}
+    chronos2:  {hf_id: amazon/chronos-2, revision: 29ec3766d36d6f73f0696f85560a422f50e8498c}
+    timesfm:   {hf_id: google/timesfm-2.5-200m-pytorch, revision: 1d952420fba87f3c6dee4f240de0f1a0fbc790e3}
     timestral: {hf_id: mistralai/Timestral-209M, revision: null, optional: true}
   covariate_runs: [none, oni]            # with and without ONI
