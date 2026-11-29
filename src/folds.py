@@ -178,7 +178,7 @@ def _self_test() -> None:
 
 if __name__ == "__main__":
     if len(sys.argv) > 1:
-        fs = make_folds(load_monthly(), sys.argv[1])
+        fs = make_folds(load_monthly(event=sys.argv[1]), sys.argv[1])  # LIVE gets truncated at data_through (rule 5)
         print(f"{len(fs)} folds, {len({f.region for f in fs})} regions; first={fs[0].origin} last={fs[-1].origin}")
     else:
         _self_test()

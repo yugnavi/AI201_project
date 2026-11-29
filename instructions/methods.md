@@ -3,7 +3,7 @@
 Tick items as they are done and verified. Each item feeds the Methods section of the write-up. Leakage items (L) block everything after them.
 
 ## 1. Data
-- [ ] Download ERA5 daily precip + mean temp per region point (`download_weather.py`); `MANIFEST.json` written
+- [x] Download ERA5 daily precip + mean temp per region point (`download_weather.py`); `MANIFEST.json` written. 43/43 files; BARMM_p1 was supplied manually by a classmate from the same API (see `data/raw/weather/PROVENANCE.md`; spot-check against the API still TODO)
 - [x] Download ONI (`download_oni.py`); season → centre month mapping documented (921 months, 1950-01 to 2026-09)
 - [x] Download PSA palay by ecosystem/quarter/province (`download_psa.py`; 218 rows = 109 geolocations x 2 ecosystems, 1987-2026; SHA-256 2de2081f...; 2026 Q4 is `..` = not yet available; honest user agent used, API limit 10 req/10 s respected)
 - [x] Aggregate PSA provinces to regions consistent with `config/regions.yaml` (`src/build_psa_regions.py` -> `data/processed/psa_region_quarterly.csv`, `psa_region_rainfed_share.csv`; sums of provinces match PSA region rows to 0.0% for 2005/2010/2015/2020; check in `results/psa_check.txt`). NCR has no palay rows -> exposure N/A. Not yet handled/verify: Sulu (listed under R09 and BARMM in different years), Cotabato City / Maguindanao splits
@@ -23,8 +23,8 @@ Tick items as they are done and verified. Each item feeds the Methods section of
 ## 3. Experimental design
 - [ ] Events and NEUTRAL window defined in `config/experiment.yaml`
 - [ ] Horizons 1–3 months; origin = every month in each window
-- [ ] (L) Inputs end at origin t; targets t+1..t+3 (assert in `folds.py`)
-- [ ] (L) ONI used only up to t-1 at origin t (assert in `folds.py`)
+- [x] (L) Inputs end at origin t; targets t+1..t+3 (assert in `folds.py`; tested on real data: 187 folds per event = 17 regions x 11 origins, perturbing post-origin rainfall leaves history unchanged)
+- [x] (L) ONI used only up to t-1 at origin t (assert in `folds.py`; checked: origin 2015-10 -> last ONI month 2015-09)
 - [ ] Univariate and +ONI runs defined for every model
 - [ ] Quantiles 0.1–0.9; point forecast = median
 
