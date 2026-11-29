@@ -1,0 +1,23 @@
+# Sample points per region (approximate city coordinates, decimal degrees).
+# Region rainfall = mean of its points' monthly totals.
+# v1 uses major city / rice-area points; replace with rice-area centroids later (paper version).
+# Regions follow the 17 long-standing regions so the series is consistent back to 1940.
+# Negros Island Region (NIR, re-created 2024): Bacolod kept in VI, Dumaguete in VII. Document this.
+regions:
+  NCR:     {name: National Capital Region, points: [[14.60, 120.98]]}
+  CAR:     {name: Cordillera Administrative Region, points: [[16.41, 120.60], [17.41, 121.44]]}
+  R01:     {name: Ilocos Region, points: [[18.20, 120.59], [16.62, 120.32], [15.98, 120.57]]}
+  R02:     {name: Cagayan Valley, points: [[17.61, 121.73], [17.15, 121.89], [16.48, 121.15]]}
+  R03:     {name: Central Luzon, points: [[15.49, 120.97], [15.48, 120.60], [14.84, 120.81]]}
+  R4A:     {name: CALABARZON, points: [[14.21, 121.17], [13.94, 121.62], [13.76, 121.06]]}
+  MIMAROPA: {name: MIMAROPA, points: [[13.41, 121.18], [12.35, 121.07], [9.74, 118.74]]}
+  R05:     {name: Bicol Region, points: [[13.14, 123.74], [13.62, 123.19], [12.97, 124.01]]}
+  R06:     {name: Western Visayas, points: [[10.72, 122.56], [11.59, 122.75], [10.68, 122.95]]}
+  R07:     {name: Central Visayas, points: [[10.32, 123.89], [9.65, 123.85], [9.31, 123.31]]}
+  R08:     {name: Eastern Visayas, points: [[11.24, 125.00], [11.78, 124.88], [10.13, 124.84]]}
+  R09:     {name: Zamboanga Peninsula, points: [[6.91, 122.08], [7.83, 123.44], [8.59, 123.34]]}
+  R10:     {name: Northern Mindanao, points: [[8.48, 124.65], [8.16, 125.13]]}
+  R11:     {name: Davao Region, points: [[7.07, 125.61], [7.45, 125.81]]}
+  R12:     {name: SOCCSKSARGEN, points: [[6.50, 124.85], [7.01, 125.09]]}
+  R13:     {name: Caraga, points: [[8.95, 125.54], [9.78, 125.49]]}
+  BARMM:   {name: Bangsamoro (BARMM), points: [[7.22, 124.25], [8.00, 124.29]]}

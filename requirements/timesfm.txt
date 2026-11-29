@@ -1,0 +1,9 @@
+-r base.txt
+torch
+numpy
+huggingface_hub
+safetensors
+# TimesFM 2.5 is installed from source (verify install steps in the google-research/timesfm README):
+# pip install "timesfm @ git+https://github.com/google-research/timesfm.git"
+jax
+jaxlib   # needed only for the +ONI run (timesfm XReg path)

@@ -1,0 +1,4 @@
+-r base.txt
+torch>=2.4
+# Install from source (per the model card; verify):
+# pip install "timestral @ git+https://github.com/mistralai/timestral.git"

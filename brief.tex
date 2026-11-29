@@ -1,0 +1,233 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{pgfplots}
+\usepackage[most]{tcolorbox}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+\pgfplotsset{compat=1.16}
+\setlist{itemsep=2pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+\definecolor{lay}{HTML}{2E7D32}
+\definecolor{tech}{HTML}{1F4E8C}
+\definecolor{warn}{HTML}{B26A00}
+
+\newtcolorbox{layman}{enhanced,colback=lay!6,colframe=lay,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  title={\textbf{In plain words}},fonttitle=\small,coltitle=white,colbacktitle=lay,
+  attach boxed title to top left={yshift=-2mm,xshift=4mm},boxed title style={sharp corners,size=small}}
+\newtcolorbox{technical}{enhanced,colback=tech!5,colframe=tech,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  title={\textbf{Technical}},fonttitle=\small,coltitle=white,colbacktitle=tech,
+  attach boxed title to top left={yshift=-2mm,xshift=4mm},boxed title style={sharp corners,size=small}}
+\newtcolorbox{caution}{enhanced,colback=warn!8,colframe=warn,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,
+  title={\textbf{Caution}},fonttitle=\small,coltitle=white,colbacktitle=warn,
+  attach boxed title to top left={yshift=-2mm,xshift=4mm},boxed title style={sharp corners,size=small}}
+
+\title{\textbf{Super El Ni\~no Drought Early Warning}\\[2pt]
+\large Project brief --- AI 201 mini-project}
+\author{Technical and plain-language side by side}
+\date{Status as of 29 November 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\section*{The project in one minute}
+
+\begin{layman}
+A very strong El~Ni\~no is happening now. In the Philippines, El~Ni\~no usually means a dry spell: less rain, hotter weather, and trouble for farmers who depend on rain instead of irrigation. We ask a simple question: \emph{can free, pre-trained AI forecasting models warn regions about drought 1 to 3 months ahead, and are they better than just guessing ``a normal year''?} We test them on the 2015--16 Super El~Ni\~no, which is already over, so we know the answer. Then we make a real forecast for November 2026 to January 2027. Finally we point to the regions where drought and rain-dependent rice farming overlap, because those are most at risk.
+\end{layman}
+
+\begin{technical}
+Benchmark of zero-shot time-series foundation models (TSFMs: Chronos-2, TimesFM~2.5, Timestral) against ML (LightGBM, random forest) and baselines (climatology, persistence) for regional \textbf{SPI-3} forecasting at horizons 1--3 months, over Super El~Ni\~no windows. Compared with and without the Oceanic Ni\~no Index (ONI) as input. Evaluated by MAE, CRPS and drought detection (SPI $\le -1$). A timestamped live forecast is combined with a rainfed-palay exposure layer. Deadline: 2 Dec 2026 (pilot); paper version afterwards.
+\end{technical}
+
+\section{Key terms}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}>{\bfseries}p{3.0cm} p{6.4cm} p{6.0cm}@{}}
+\toprule
+Term & Plain words & Technical \\
+\midrule
+El Ni\~no / ONI & Warm patch of Pacific water that disturbs weather worldwide. ONI is the number that says how warm. & ONI = 3-month running mean of Ni\~no-3.4 SST anomaly (NOAA CPC). Latest: $+2.46$. \\
+SPI-3 & A ``dryness score'' for the last 3 months. 0 is normal, negative is drier, $-1$ or below is a drought. & Standardised Precipitation Index on 3-month rainfall totals, fitted on a 30-year reference. \\
+Zero-shot model & An AI forecaster already trained on huge amounts of time series. We use it as is, with no extra training. & Pretrained TSFM, no fine-tuning; context = 240 months of SPI-3. \\
+Climatology & The ``lazy guess'': predict the usual value for that calendar month. & Baseline against which all skill is measured. \\
+Persistence & Another lazy guess: next months will look like this month. & Last observed SPI-3 carried forward. \\
+Skill score & How much better than the lazy guess. $+30\%$ means 30\% less error; negative means worse. & $1 - \mathrm{score}_{\text{model}}/\mathrm{score}_{\text{climatology}}$ on MAE and CRPS. \\
+Rainfed palay & Rice that depends on rain, with no irrigation canals. It is hit first by drought. & PSA OpenStat palay production by ecosystem. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Research questions}
+
+\begin{enumerate}
+\item In past Super El~Ni\~nos, how well do the pre-trained models forecast drought compared with ML and the lazy guesses?
+\item Does adding the ONI help, and does it help the AI models or the ML models more?
+\item Which regions get a \emph{useful} warning, and which rainfed-rice regions are most exposed?
+\item Live test: what do the models say for Nov 2026 -- Jan 2027? (Scored later, once the months are observed.)
+\end{enumerate}
+
+\begin{layman}
+These are questions, not promises. ``Nothing beats the lazy guess at 3 months ahead'' is a perfectly valid finding.
+\end{layman}
+
+\section{What we are and are not claiming}
+
+\begin{caution}
+\begin{itemize}
+\item We \textbf{do not forecast El~Ni\~no}. Climate agencies do that. We forecast its local drought effect and use ONI as an input.
+\item Our forecasts are \textbf{not official warnings}. PAGASA is the authority. This is research on how good early warning could be.
+\item We \textbf{do not} claim ``first TSFM drought forecasting''. Papers at KDD~2026 and IJCAI~2026 already exist.
+\item We \textbf{do} claim: a Philippine, Super-El-Ni\~no-focused benchmark of TSFMs vs ML, with a timestamped live forecast and a rainfed-rice exposure layer.
+\item It is ``drought early warning'', not ``rice yield prediction''.
+\end{itemize}
+\end{caution}
+
+\section{Data and how the experiment works}
+
+\begin{layman}
+We take 80+ years of monthly rainfall for 17 Philippine regions and turn it into the dryness score (SPI-3). For each past month we pretend it is that month, show the models only what was known \emph{up to then}, and ask them to predict the dryness of the next 1, 2 and 3 months. Then we compare with what really happened.
+\end{layman}
+
+\begin{technical}
+\begin{itemize}
+\item \textbf{Weather:} Open-Meteo, ERA5 only, daily precipitation and temperature from 1940; each region is the mean of 1--3 points. ERA5 tropical rainfall is less reliable, especially before about 1979. CHIRPS is planned for the paper.
+\item \textbf{ONI:} NOAA CPC, season mapped to centre month.
+\item \textbf{Rice:} PSA OpenStat, palay by ecosystem (irrigated or rainfed), provinces aggregated to the 17 regions. Negros Island Region is handled by mapping Bacolod to R06 and Dumaguete to R07.
+\item \textbf{Events:} E2015 (2015--16, essential), NEUTRAL (2012--13, comparison); E1997 and E1982 optional. Origins: every month, Jul--May of each window.
+\item \textbf{Models:} climatology, persistence, LightGBM, random forest (pooled over regions, fixed hyperparameters), Chronos-2, TimesFM~2.5, Timestral. Each with and without ONI.
+\item \textbf{Output:} median point forecast plus quantiles 0.1--0.9.
+\end{itemize}
+\end{technical}
+
+\subsection*{Anti-cheating rules (leakage)}
+
+\begin{layman}
+The easiest way to fool yourself is to let the model peek at the future. We have strict rules so that never happens, and the assistant tools are told to refuse any change that breaks them.
+\end{layman}
+
+\begin{technical}
+(1) SPI reference period fitted only on the 30 years before each event. (2) Inputs end at origin month $t$; targets are $t{+}1..t{+}3$. (3) ONI for month $m$ uses SST from $m{+}1$, so at origin $t$ only ONI up to $t{-}1$ is used. (4) ML refitted on data before the window; no tuning on test windows; TSFM settings fixed before any test score. (5) Live forecast: freeze code and data hash, then forecast, and never edit after outcomes are seen.
+\end{technical}
+
+\section{Where the project stands}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{7.2cm} p{8.2cm}@{}}
+\toprule
+\textbf{Done} & \textbf{Still to do} \\
+\midrule
+Weather, ONI and PSA downloaded; monthly series and SPI built & Weather download for 6 regions (R09, R10, R11, R12, R13, BARMM) \\
+Go/no-go check run (live data ready through 2026-10) & Re-run check on all 17 regions \\
+Forecasts and scores for E2015 and NEUTRAL, including Timestral and random forest & Live forecast: \texttt{live\_forecast.py} is a TODO; freeze, hash and publish before outcomes \\
+PSA to region rainfed-share table & Exposure table (forecast drought probability $\times$ rainfed share), figures, write-up \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{caution}
+The data check is still marked \textbf{partial}: only \textbf{11 of 17 regions} are in the data, so every number below is \emph{preliminary}. Treat them as a first look, not as results.
+\end{caution}
+
+\section{First results (preliminary, 11 regions, 2015--16 event)}
+
+\begin{layman}
+Right now the picture is: \textbf{for next month, the AI models and ML clearly beat the lazy guess. By 3 months ahead, nobody does.} Adding the El~Ni\~no number did \emph{not} help during the 2015 event, and sometimes made things much worse.
+\end{layman}
+
+\begin{technical}
+CRPS skill vs climatology, E2015, univariate runs (higher is better, 0 = climatology):
+\end{technical}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, width=14.5cm, height=6.6cm, bar width=7pt,
+  symbolic x coords={1 month,2 months,3 months},
+  xtick=data, ymin=-0.6, ymax=0.45, enlarge x limits=0.22,
+  ylabel={CRPS skill vs climatology}, ylabel style={font=\small},
+  legend style={at={(0.5,-0.18)},anchor=north,legend columns=5,font=\footnotesize},
+  tick label style={font=\small}, ymajorgrids, grid style={gray!25},
+  extra y ticks=0, extra y tick style={grid=major,grid style={black,thick}},
+  extra y tick labels={},
+]
+\addplot[fill=blue!60!black,draw=none] coordinates {(1 month,0.24) (2 months,0.06) (3 months,-0.13)};
+\addplot[fill=cyan!70!black,draw=none] coordinates {(1 month,0.32) (2 months,0.10) (3 months,-0.10)};
+\addplot[fill=orange!80!black,draw=none] coordinates {(1 month,0.34) (2 months,0.13) (3 months,-0.07)};
+\addplot[fill=green!50!black,draw=none] coordinates {(1 month,0.34) (2 months,0.12) (3 months,-0.11)};
+\addplot[fill=gray!70,draw=none] coordinates {(1 month,0.21) (2 months,-0.14) (3 months,-0.53)};
+\legend{Chronos-2,TimesFM 2.5,LightGBM,Random forest,Persistence}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\subsection*{What we can say so far}
+
+\begin{itemize}
+\item \textbf{1 month ahead:} every model beats climatology by about 20--35\% in CRPS. The ML models are slightly ahead of the TSFMs on this subset; the gap is small and not tested for significance.
+\item \textbf{2 months:} small gains (about 5--13\%); persistence is already worse than climatology.
+\item \textbf{3 months:} every model is \emph{worse} than climatology (CRPS skill $-7\%$ to $-13\%$ for the best ones). This is what the project calls a valid negative finding.
+\item \textbf{Drought detection:} at 1 month, models catch roughly 44--75\% of SPI $\le -1$ months with a 5--15\% false alarm rate (climatology catches none). At 2--3 months, hit rates are about zero without ONI: the models mostly predict a normal month.
+\item \textbf{ONI:} in 2015 it \emph{worsened} CRPS at 2--3 months (LightGBM $-52\%$ to $-119\%$, Chronos-2 $-12\%$ to $-28\%$). It raised detection at 2 months but at the cost of many false alarms (LightGBM 51\%). In the NEUTRAL window it helped slightly (up to about $+11\%$). One event cannot settle this.
+\end{itemize}
+
+\begin{caution}
+Only a handful of drought months per horizon (16, 12 and 9 for E2015), one event, no significance tests yet. Persistence has the highest 1-month hit rate (75\%) simply because droughts last for months. Do not over-read the ranking between models.
+\end{caution}
+
+\section{Live forecast and policy layer}
+
+\begin{layman}
+We will publish what the models predict for Nov 2026 -- Jan 2027 \emph{before} the real rainfall is known, with a ``seal'' so nobody can claim we edited it later. Then we combine each region's drought probability with how much of its rice depends on rain, and rank the regions. The top of that list is where irrigation, seeds and crop insurance would matter most.
+\end{layman}
+
+\begin{technical}
+\begin{enumerate}
+\item Data through 2026-10; run \texttt{check\_data.py} until READY (currently ready for the 11 regions built).
+\item Fit and forecast all essential models $\to$ \texttt{results/live\_forecast\_2026-10.csv} (region, month, model, quantiles, $P(\mathrm{SPI}\le -1)$).
+\item SHA-256 of forecast, data files and git commit $\to$ \texttt{LIVE\_MANIFEST.json}.
+\item Publish the frozen release (GitHub, Zenodo DOI if possible) before outcomes are known; score later as ERA5 months arrive.
+\item Exposure $=$ forecast $P(\text{drought}) \times$ rainfed share of palay (PSA). Association only, not causation.
+\end{enumerate}
+\end{technical}
+
+\section{Limitations (to state in the write-up)}
+
+ERA5 tropical rainfall bias; only 1--3 sample points per region; very few independent Super El~Ni\~no events; SPI ignores temperature (SPEI later); exposure is association, not causation; the live forecast covers one event; TimesFM +ONI is not native (last known ONI is carried forward) while Chronos-2 uses ONI as a past covariate, so that comparison is asymmetric. Fine-tuning the TSFMs is future work.
+
+\section{Remaining schedule}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{2.6cm} p{9.2cm} p{3.4cm}@{}}
+\toprule
+\textbf{Date} & \textbf{What} & \textbf{Gate} \\
+\midrule
+Mon 30 Nov & Finish weather for all 17 regions, re-run check, re-run baselines, TSFMs and scoring & Full E2015 table \\
+Tue 1 Dec & Freeze and publish live forecast, exposure table, figures, methods and results & Live manifest exists \\
+Wed 2 Dec & Intro, related work, limitations, references, clean re-run, submit & Submitted \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Fallback:} Chronos-2 + LightGBM + climatology, univariate, E2015 only, plus the live forecast.
+
+\vfill
+\small\textit{Numbers are read from \texttt{results/scores/headline.csv} and \texttt{results/data\_check.txt}; they are preliminary (11 of 17 regions).}
+\end{document}

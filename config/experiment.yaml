@@ -1,0 +1,38 @@
+seed: 42
+
+data:
+  weather_start: "1940-01-01"
+  weather_end: null            # null = latest available (ERA5 lags ~5 days)
+  weather_model: era5          # keep ONE model for the whole series
+  chunk_years: 10              # Open-Meteo request size per call
+  timezone: Asia/Manila
+
+target:
+  index: SPI
+  scale_months: 3              # SPI-3
+  reference_years: 30          # SPI fitted on the 30 years before each event window (no leakage)
+  drought_threshold: -1.0      # SPI <= -1 = moderate drought (event for detection metrics)
+
+horizons: [1, 2, 3]            # months ahead
+quantiles: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+
+# Backtest windows: forecast origins = every month in [origin_start, origin_end]
+# Windows cover the Philippine impact period (onset to the following dry season).
+events:
+  E1982:  {label: "1982-83 Super El Nino", origin_start: "1982-07", origin_end: "1983-05", essential: false}
+  E1997:  {label: "1997-98 Super El Nino", origin_start: "1997-07", origin_end: "1998-05", essential: false}
+  E2015:  {label: "2015-16 Super El Nino", origin_start: "2015-07", origin_end: "2016-05", essential: true}
+  NEUTRAL: {label: "Neutral comparison", origin_start: "2012-07", origin_end: "2013-05", essential: false}
+
+live:
+  data_through: "2026-10"      # last complete month used; freeze and timestamp the forecast
+  horizons: [1, 2, 3]          # -> Nov 2026, Dec 2026, Jan 2027
+
+models:
+  baselines: [climatology, persistence]
+  ml: [lightgbm, random_forest]          # lag features of SPI (+ ONI in the covariate run)
+  tsfm:
+    chronos2:  {hf_id: amazon/chronos-2, revision: null}
+    timesfm:   {hf_id: google/timesfm-2.5-200m-pytorch, revision: null}
+    timestral: {hf_id: mistralai/Timestral-209M, revision: null, optional: true}
+  covariate_runs: [none, oni]            # with and without ONI

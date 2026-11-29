@@ -1,0 +1,11 @@
+.venv*/
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+# dry-run preview of the live forecast; never publish
+results/live_forecast_*.DRYRUN.csv
+# data and results stay local until the live-forecast freeze
+data/
+results/
+logs/

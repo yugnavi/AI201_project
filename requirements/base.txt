@@ -1,0 +1,8 @@
+pandas
+numpy
+scipy
+pyyaml
+lightgbm
+scikit-learn
+pyarrow
+matplotlib
