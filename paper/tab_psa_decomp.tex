@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\caption{Rainfed-Minus-Irrigated Palay Response Split into Yield and Area Harvested (Association Only)}
+\label{tab:psa_decomp}
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Outcome} & Coef. & SE (year) & SE (region) & Boot. 95\% CI & $n$ \\ \hline
+Production gap (as Table~\ref{tab:psa}, same sample) & 0.155 & 0.035 & 0.022 & [0.09, 0.23] & 2423 \\ \hline
+Yield gap & 0.024 & 0.007 & 0.006 & [0.01, 0.04] & 2423 \\ \hline
+Area harvested gap & 0.130 & 0.029 & 0.018 & [0.08, 0.19] & 2423 \\ \hline
+Rainfed yield alone & 0.030 & 0.010 & 0.007 & [0.01, 0.05] & 2423 \\ \hline
+Irrigated yield alone & 0.006 & 0.005 & 0.003 & [0.00, 0.01] & 2480 \\ \hline
+Rainfed area alone & 0.167 & 0.038 & 0.020 & [0.10, 0.24] & 2423 \\ \hline
+Irrigated area alone & 0.038 & 0.011 & 0.007 & [0.02, 0.06] & 2480 \\ \hline
+Yield gap, same-quarter SPI-3 & 0.025 & 0.006 & 0.005 & [0.01, 0.04] & 2423 \\ \hline
+Yield gap + year effects & 0.017 & 0.006 & 0.006 & -- & 2423 \\ \hline
+Yield gap, excluding 1998 & 0.020 & 0.006 & 0.006 & -- & 2363 \\ \hline
+\end{tabular}\end{adjustbox}
+\par\smallskip{\footnotesize Same design as Table~\ref{tab:psa}: year-on-year change in log (rainfed minus irrigated), regressed on the previous-quarter SPI-3, region-by-quarter fixed effects (positive: rainfed falls more when dry). Yield is production divided by area harvested, summed over provinces that report both. Production $\approx$ area $\times$ yield, so the first row is approximately the sum of the next two. Rows 4--7 use each ecosystem's own change.}
+\end{table*}

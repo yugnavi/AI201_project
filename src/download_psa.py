@@ -48,7 +48,14 @@ def pick(var: dict, words: list[str]) -> list[str]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--show", action="store_true")
+    ap.add_argument("--area", action="store_true",
+                    help="download Area Harvested (0022E4EAHC0) to palay_area.csv instead of production")
     args = ap.parse_args()
+    global API
+    out_name = "palay_ecosystem.csv"
+    if args.area:
+        API = API.replace("0012E4EVCP0", "0022E4EAHC0")
+        out_name = "palay_area.csv"
     OUT.mkdir(parents=True, exist_ok=True)
     try:
         meta = get_meta()
@@ -78,8 +85,8 @@ def main() -> int:
     body = json.dumps({"query": query, "response": {"format": "csv"}}).encode()
     req = urllib.request.Request(API, data=body, headers={**HEADERS, "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=180) as r:
-        (OUT / "palay_ecosystem.csv").write_bytes(r.read())
-    print(f"saved {OUT / 'palay_ecosystem.csv'}")
+        (OUT / out_name).write_bytes(r.read())
+    print(f"saved {OUT / out_name}")
     return 0
 
 
