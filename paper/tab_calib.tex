@@ -1,0 +1,24 @@
+\begin{table}[t]
+\caption{Mean Forecast Drought Probability and Brier Skill at 3 Months}
+\label{tab:calib}
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{|l|l|cc|cc|}
+\hline
+ & & \multicolumn{2}{c|}{2015--16} & \multicolumn{2}{c|}{1997--98} \\ \hline
+\textbf{Model} & \textbf{Run} & Mean $P$ & BSS & Mean $P$ & BSS \\ \hline
+Persistence & SPI & 0.33 & $-$0.38 & 0.55 & 0.24 \\ \hline
+LightGBM & SPI & 0.20 & $-$0.09 & 0.27 & 0.14 \\ \hline
+LightGBM & +ONI & 0.67 & $-$1.90 & 0.63 & 0.47 \\ \hline
+Random forest & SPI & 0.20 & $-$0.04 & 0.26 & 0.13 \\ \hline
+Random forest & +ONI & 0.68 & $-$2.05 & 0.60 & 0.43 \\ \hline
+Chronos-2 & SPI & 0.16 & $-$0.09 & 0.30 & 0.04 \\ \hline
+Chronos-2 & +ONI & 0.25 & $-$0.39 & 0.32 & 0.22 \\ \hline
+TimesFM 2.5 & SPI & 0.14 & $-$0.09 & 0.25 & 0.04 \\ \hline
+TimesFM 2.5 & +ONI & 0.34 & $-$0.33 & 0.50 & 0.44 \\ \hline
+Timestral & SPI & 0.18 & $-$0.06 & 0.30 & 0.10 \\ \hline
+Timestral & +ONI & 0.36 & $-$0.27 & 0.37 & 0.32 \\ \hline
+\end{tabular}\end{adjustbox}
+\par\smallskip{\footnotesize Mean $P$ = average forecast $P(\mathrm{SPI}\le -1)$; observed drought frequency was 0.16 in 2015--16 and 0.64 in 1997--98. BSS = Brier skill vs climatology (positive is better).}
+\end{table}

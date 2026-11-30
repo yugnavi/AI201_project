@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\caption{Effect of ONI on CRPS Skill (Skill with ONI Minus Skill without; Positive Means ONI Helps)}
+\label{tab:oni}
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|l|ccc|ccc|}
+\hline
+ & \multicolumn{3}{c|}{2 months} & \multicolumn{3}{c|}{3 months} \\ \hline
+\textbf{Model} & 2015--16 & 1997--98 & Pooled & 2015--16 & 1997--98 & Pooled \\ \hline
+LightGBM & $-$0.42 [$-$0.63, $-$0.22] & 0.17 [$-$0.08, 0.33] & $-$0.05 [$-$0.24, 0.10] & $-$0.73 [$-$1.04, $-$0.40] & 0.32 [$-$0.04, 0.56] & $-$0.04 [$-$0.34, 0.19] \\ \hline
+Random forest & $-$0.45 [$-$0.68, $-$0.24] & 0.17 [$-$0.04, 0.31] & $-$0.05 [$-$0.24, 0.09] & $-$0.78 [$-$1.12, $-$0.42] & 0.28 [$-$0.08, 0.51] & $-$0.08 [$-$0.38, 0.14] \\ \hline
+Chronos-2 & $-$0.05 [$-$0.18, 0.11] & 0.12 [0.07, 0.20] & 0.06 [$-$0.01, 0.13] & $-$0.01 [$-$0.18, 0.17] & 0.17 [0.09, 0.25] & 0.11 [0.02, 0.19] \\ \hline
+TimesFM 2.5 & 0.01 [$-$0.07, 0.09] & 0.23 [0.10, 0.34] & 0.15 [0.05, 0.23] & 0.00 [$-$0.12, 0.12] & 0.33 [0.13, 0.47] & 0.22 [0.07, 0.33] \\ \hline
+Timestral & 0.06 [$-$0.02, 0.14] & 0.15 [0.08, 0.21] & 0.11 [0.06, 0.16] & 0.08 [0.01, 0.16] & 0.20 [0.13, 0.26] & 0.16 [0.10, 0.21] \\ \hline
+\end{tabular}\end{adjustbox}
+\par\smallskip{\footnotesize Differences are paired (same origins); one-month effects are in the result files. Brackets are 95\% block-bootstrap intervals. TimesFM receives ONI carried forward, not as a native covariate.}
+\end{table*}

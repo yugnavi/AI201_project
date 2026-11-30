@@ -1,22 +1,24 @@
-\begin{table}[t]
-\caption{Drought Detection in the 2015--16 Event (SPI $\le -1$, Alarm at $P\ge 0.5$)}
+\begin{table*}[t]
+\caption{Drought Detection: Hit Rate / False Alarm Rate (SPI $\le -1$, Alarm at $P\ge 0.5$)}
 \label{tab:detect}
 \centering\small
 \renewcommand{\arraystretch}{1.1}
-\resizebox{\columnwidth}{!}{%
+\begin{adjustbox}{max width=\textwidth}
 \begin{tabular}{|l|l|ccc|ccc|}
 \hline
- & & \multicolumn{3}{c|}{1 month} & \multicolumn{3}{c|}{2 months} \\ \hline
-\textbf{Model} & \textbf{Run} & Hit & FA & Peirce & Hit & FA & Peirce \\ \hline
-Persistence & SPI & 0.72 & 0.10 & 0.62 & 0.47 & 0.17 & 0.30 \\ \hline
-LightGBM & SPI & 0.50 & 0.05 & 0.45 & 0.16 & 0.05 & 0.11 \\ \hline
-LightGBM & +ONI & 0.89 & 0.20 & 0.69 & 0.88 & 0.51 & 0.37 \\ \hline
-Random forest & SPI & 0.42 & 0.05 & 0.36 & 0.09 & 0.05 & 0.05 \\ \hline
-Random forest & +ONI & 0.83 & 0.13 & 0.70 & 0.81 & 0.49 & 0.32 \\ \hline
-Chronos-2 & SPI & 0.47 & 0.04 & 0.43 & 0.09 & 0.05 & 0.04 \\ \hline
-Chronos-2 & +ONI & 0.61 & 0.13 & 0.49 & 0.09 & 0.12 & $-$0.03 \\ \hline
-TimesFM 2.5 & SPI & 0.42 & 0.05 & 0.36 & 0.06 & 0.05 & 0.02 \\ \hline
-TimesFM 2.5 & +ONI & 0.72 & 0.09 & 0.63 & 0.47 & 0.12 & 0.35 \\ \hline
-\end{tabular}}
-\par\smallskip{\footnotesize Hit = hit rate, FA = false alarm rate. Observed droughts: 36 at 1 month, 32 at 2 months (of 187 forecasts).}
-\end{table}
+ & & \multicolumn{3}{c|}{2015--16 El Ni\~no} & \multicolumn{3}{c|}{1997--98 El Ni\~no} \\ \hline
+\textbf{Model} & \textbf{Run} & 1 mo & 2 mo & 3 mo & 1 mo & 2 mo & 3 mo \\ \hline
+Persistence & SPI & 0.72/0.10 & 0.47/0.17 & 0.23/0.22 & 0.83/0.26 & 0.68/0.51 & 0.53/0.76 \\ \hline
+LightGBM & SPI & 0.50/0.05 & 0.16/0.05 & 0.00/0.00 & 0.70/0.15 & 0.39/0.24 & 0.02/0.04 \\ \hline
+LightGBM & +ONI & 0.89/0.20 & 0.88/0.51 & 0.90/0.74 & 0.90/0.24 & 0.85/0.46 & 0.78/0.67 \\ \hline
+Random forest & SPI & 0.42/0.05 & 0.09/0.05 & 0.03/0.01 & 0.68/0.12 & 0.39/0.19 & 0.02/0.03 \\ \hline
+Random forest & +ONI & 0.83/0.13 & 0.81/0.49 & 0.90/0.80 & 0.83/0.22 & 0.80/0.43 & 0.75/0.64 \\ \hline
+Chronos-2 & SPI & 0.47/0.04 & 0.09/0.05 & 0.03/0.03 & 0.64/0.14 & 0.36/0.19 & 0.10/0.33 \\ \hline
+Chronos-2 & +ONI & 0.61/0.13 & 0.09/0.12 & 0.00/0.05 & 0.67/0.15 & 0.46/0.20 & 0.15/0.15 \\ \hline
+TimesFM 2.5 & SPI & 0.42/0.05 & 0.06/0.05 & 0.00/0.00 & 0.64/0.12 & 0.34/0.19 & 0.05/0.21 \\ \hline
+TimesFM 2.5 & +ONI & 0.72/0.09 & 0.47/0.12 & 0.13/0.11 & 0.88/0.18 & 0.77/0.34 & 0.55/0.48 \\ \hline
+Timestral & SPI & 0.67/0.05 & 0.16/0.06 & 0.03/0.02 & 0.68/0.14 & 0.37/0.18 & 0.11/0.28 \\ \hline
+Timestral & +ONI & 0.78/0.09 & 0.56/0.16 & 0.37/0.17 & 0.78/0.14 & 0.56/0.15 & 0.29/0.18 \\ \hline
+\end{tabular}\end{adjustbox}
+\par\smallskip{\footnotesize Observed droughts of 187 forecasts per cell: 2015--16 36, 32, 30; 1997--98 115, 113, 120 at 1, 2, 3 months. Peirce score = hit rate minus false alarm rate.}
+\end{table*}

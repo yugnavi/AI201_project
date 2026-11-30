@@ -1,7 +1,16 @@
 regions in results: 17 ['BARMM', 'CAR', 'MIMAROPA', 'NCR', 'R01', 'R02', 'R03', 'R05', 'R06', 'R07', 'R08', 'R09', 'R10', 'R11', 'R12', 'R13', 'R4A']
-E2015 h1: n_events=36  univariate model skill range 0.28..0.39; persistence 0.25; clim crps 0.602
-E2015 h2: n_events=32  univariate model skill range 0.04..0.13; persistence -0.12; clim crps 0.580
-E2015 h3: n_events=30  univariate model skill range -0.16..-0.04; persistence -0.47; clim crps 0.569
-NEUTRAL h1: n_events=4  univariate model skill range 0.23..0.31; persistence 0.16; clim crps 0.512
-NEUTRAL h2: n_events=2  univariate model skill range 0.08..0.10; persistence -0.10; clim crps 0.535
-NEUTRAL h3: n_events=3  univariate model skill range -0.01..0.03; persistence -0.28; clim crps 0.598
+E2015 h1: n_events=36  SPI-only skill range 0.28..0.39; persistence 0.25; clim crps 0.602
+E2015 h2: n_events=32  SPI-only skill range 0.04..0.13; persistence -0.12; clim crps 0.580
+E2015 h3: n_events=30  SPI-only skill range -0.16..-0.04; persistence -0.47; clim crps 0.569
+E1997 h1: n_events=115  SPI-only skill range 0.50..0.55; persistence 0.55; clim crps 1.006
+E1997 h2: n_events=113  SPI-only skill range 0.28..0.32; persistence 0.35; clim crps 1.006
+E1997 h3: n_events=120  SPI-only skill range 0.10..0.16; persistence 0.18; clim crps 1.072
+NEUTRAL h1: n_events=4  SPI-only skill range 0.23..0.31; persistence 0.16; clim crps 0.512
+NEUTRAL h2: n_events=2  SPI-only skill range 0.07..0.10; persistence -0.10; clim crps 0.535
+NEUTRAL h3: n_events=3  SPI-only skill range -0.03..0.03; persistence -0.28; clim crps 0.598
+regional h1: Spearman(E2015,E1997)=-0.01; regions>0 E2015=16, E1997=17, both=16; top3 by mean: R13, R12, R11
+regional h2: Spearman(E2015,E1997)=-0.44; regions>0 E2015=14, E1997=17, both=14; top3 by mean: R05, R11, R06
+regional h3: Spearman(E2015,E1997)=0.08; regions>0 E2015=2, E1997=17, both=2; top3 by mean: R06, R05, R08
+rainfed share vs mean skill h1: Spearman=0.37 (n=16)
+rainfed share vs mean skill h2: Spearman=0.44 (n=16)
+rainfed share vs mean skill h3: Spearman=0.32 (n=16)

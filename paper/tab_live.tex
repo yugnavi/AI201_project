@@ -1,0 +1,25 @@
+\begin{table}[t]
+\caption{Live forecast, mean $P(\text{SPI-3}\le -1)$ over the 17 regions and number of regions with $P\ge 0.5$, by target month}
+\label{tab:live}
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{|l|l|cc|cc|cc|}
+\hline
+ & & \multicolumn{2}{c|}{Nov 2026} & \multicolumn{2}{c|}{Dec 2026} & \multicolumn{2}{c|}{Jan 2027} \\ \hline
+\textbf{Model} & \textbf{Run} & $\bar P$ & $n$ & $\bar P$ & $n$ & $\bar P$ & $n$ \\ \hline
+Climatology & SPI & 0.16 & 0 & 0.17 & 0 & 0.16 & 0 \\ \hline
+Persistence & SPI & 0.42 & 7 & 0.42 & 7 & 0.42 & 7 \\ \hline
+LightGBM & SPI & 0.28 & 2 & 0.28 & 2 & 0.25 & 1 \\ \hline
+LightGBM & SPI + ONI & 0.49 & 9 & 0.62 & 11 & 0.73 & 17 \\ \hline
+Random forest & SPI & 0.30 & 2 & 0.30 & 2 & 0.29 & 1 \\ \hline
+Random forest & SPI + ONI & 0.45 & 7 & 0.60 & 11 & 0.72 & 17 \\ \hline
+Chronos-2 & SPI & 0.37 & 6 & 0.33 & 6 & 0.29 & 4 \\ \hline
+Chronos-2 & SPI + ONI & 0.43 & 7 & 0.36 & 5 & 0.29 & 1 \\ \hline
+TimesFM 2.5 & SPI & 0.31 & 4 & 0.24 & 2 & 0.18 & 0 \\ \hline
+TimesFM 2.5 & SPI + ONI & 0.36 & 7 & 0.38 & 4 & 0.36 & 2 \\ \hline
+Timestral & SPI & 0.34 & 5 & 0.29 & 3 & 0.27 & 2 \\ \hline
+Timestral & SPI + ONI & 0.39 & 7 & 0.40 & 7 & 0.38 & 5 \\ \hline
+\end{tabular}
+\end{adjustbox}
+\end{table}

@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\caption{Pooled CRPS Skill over the Two El Ni\~no Events (95\% Block-Bootstrap Interval)}
+\label{tab:pooled}
+\centering\small
+\renewcommand{\arraystretch}{1.1}
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{Model} & \textbf{Run} & 1 mo & 2 mo & 3 mo \\ \hline
+Persistence & SPI & 0.44 [0.22, 0.59] & 0.18 [$-$0.17, 0.41] & $-$0.05 [$-$0.41, 0.22] \\ \hline
+LightGBM & SPI & 0.49 [0.35, 0.60] & 0.25 [0.08, 0.37] & 0.08 [$-$0.03, 0.19] \\ \hline
+LightGBM & +ONI & 0.47 [0.28, 0.60] & 0.20 [$-$0.11, 0.41] & 0.04 [$-$0.28, 0.28] \\ \hline
+Random forest & SPI & 0.49 [0.33, 0.60] & 0.25 [0.07, 0.38] & 0.09 [$-$0.04, 0.20] \\ \hline
+Random forest & +ONI & 0.48 [0.29, 0.62] & 0.19 [$-$0.12, 0.40] & 0.00 [$-$0.32, 0.25] \\ \hline
+Chronos-2 & SPI & 0.42 [0.21, 0.56] & 0.19 [$-$0.01, 0.34] & 0.01 [$-$0.17, 0.16] \\ \hline
+Chronos-2 & +ONI & 0.43 [0.25, 0.56] & 0.25 [0.08, 0.38] & 0.12 [$-$0.03, 0.24] \\ \hline
+TimesFM 2.5 & SPI & 0.47 [0.31, 0.58] & 0.22 [0.05, 0.35] & 0.03 [$-$0.11, 0.15] \\ \hline
+TimesFM 2.5 & +ONI & 0.53 [0.37, 0.64] & 0.37 [0.16, 0.51] & 0.24 [0.03, 0.40] \\ \hline
+Timestral & SPI & 0.47 [0.29, 0.59] & 0.23 [0.05, 0.37] & 0.05 [$-$0.12, 0.19] \\ \hline
+Timestral & +ONI & 0.51 [0.34, 0.62] & 0.35 [0.17, 0.47] & 0.21 [0.04, 0.33] \\ \hline
+\end{tabular}\end{adjustbox}
+\par\smallskip{\footnotesize Origins are resampled in blocks of 3 within each event; skill is 1 minus total CRPS over total climatology CRPS, so the drier 1997--98 event carries more weight.}
+\end{table*}
