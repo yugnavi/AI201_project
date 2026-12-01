@@ -8,14 +8,16 @@
 \usepackage{array}
 \usepackage{adjustbox}
 \usepackage{xcolor}
+\usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
 \newcommand{\todo}[1]{\textbf{\textcolor{red}{[#1]}}}
 \newcommand{\code}[1]{\texttt{#1}}
 
 \begin{document}
 
-\title{Early Warning of Super El Ni\~no Drought in the Philippines:\\
-Zero-Shot Time Series Foundation Models versus Machine Learning}
+\title{\fontsize{19}{23}\selectfont Benchmarking Zero-Shot Time Series Foundation Models\\[2pt]
+against Machine Learning for Regional Drought Early Warning\\[2pt]
+during Super El Ni\~no Events in the Philippines}
 
 \author{\IEEEauthorblockN{Guy Ivan Ocon}
 \IEEEauthorblockA{\textit{National Graduate School of Engineering}\\
@@ -27,7 +29,7 @@ gdocon@up.edu.ph}}
 \maketitle
 
 \begin{abstract}
-This paper asks whether pretrained time series foundation models, used without any training on local data, can give useful
+This paper asks whether pretrained time series foundation models, used zero-shot, meaning untuned and as released with no training on local data, can give useful
 short-lead warning of regional drought in the Philippines during Super El Ni\~no years, and how they compare with trained
 machine-learning models and with simple baselines. The drought measure is the 3-month Standardized Precipitation Index (SPI-3)
 of 17 regions, computed from ERA5 reanalysis rainfall, and forecasts are made 1 to 3 months ahead. Three foundation models
@@ -61,13 +63,13 @@ In plain terms, a time series foundation model is a large neural network that wa
 time series from many fields, and that can then forecast a new series it has never seen, with no further training. This is
 called zero-shot forecasting. If it works for drought, a local office could use it on a laptop.
 
-% NOTE: the two descriptions below are taken from the arXiv/IJCAI abstracts only; the full papers have not been read.
+% NOTE: the Gao et al. description comes from the full arXiv text (read 2 Dec 2026). The PhyTTA description comes from the IJCAI abstract page only; its full text has not been read. Lyon and Camargo (below) is abstract-only (paywalled).
 Foundation models have recently been applied to drought. Gao et al.\ propose two inference-time wrappers that leave a frozen
-foundation model unchanged and target SPEI drought forecasting \cite{gao2026}. PhyTTA, presented at IJCAI 2026, keeps the
-foundation model frozen and learns an online correction of its one-step residual, and it is evaluated on locations in South
-Australia \cite{phytta2026}. Both adapt the models with feedback or extra components; this paper uses them without any adaptation.
+foundation model unchanged and target one-month-ahead SPEI drought forecasting at South Australian sites \cite{gao2026}. PhyTTA, presented at IJCAI 2026, keeps the
+foundation model frozen and learns an online correction of its one-step residual, and it is evaluated on South Australian locations and three other regions
+\cite{phytta2026}. Both adapt the models with feedback or extra components; this paper uses them without any adaptation.
 
-For the Philippines, the ENSO rainfall signal depends on the season. Lyon and Camargo report that rainfall in the north-central Philippines tends to be above average in summer of El Ni\~no years and that the signal reverses in the following fall \cite{lyon2009} (taken from the abstract; the full paper has not been read here). A single relation between ONI and rainfall for all months and regions may therefore be too crude for the trained models, which fits the event-dependent effect of ONI found in Section~IV-B, but this was not tested.
+For the Philippines, the ENSO rainfall signal depends on the season. Lyon and Camargo report that rainfall in the north-central Philippines tends to be above average in summer of El Ni\~no years and that rainfall anomalies of opposite sign develop across the country in the following fall \cite{lyon2009} (taken from the abstract; the full paper has not been read here). A single relation between ONI and rainfall for all months and regions may therefore be too crude for the trained models, which fits the event-dependent effect of ONI found in Section~IV-B, but this was not tested.
 This paper does not claim to be the first to forecast drought with foundation models. It differs in what it tests: plain zero-shot
 use, in the Philippines, on Super El Ni\~no events, against both machine learning and climatology, with a timestamped live forecast
 and a rainfed-rice exposure layer.
@@ -442,7 +444,7 @@ foundation models.
 
 \begin{thebibliography}{99}
 \bibitem{gao2026} W. Gao, J. Li, L. Liu, T. D. Le, J. Liu, Y. Zhao, and Y. Chen, ``Lightweight wrappers for adapting time series
-foundation models to regional drought forecasting,'' arXiv:2607.17511, 2026 (accepted at KDD 2026 as a poster, as stated on the arXiv page; proceedings details not found).
+foundation models to regional drought forecasting,'' arXiv:2607.17511v2, 2026 (accepted at KDD 2026 as a poster, as stated on the arXiv page; proceedings details not found).
 \bibitem{phytta2026} W. Gao, J. Li, L. Liu, T. D. Le, J. Liu, Y. Chen, and Y. Zhao, ``PhyTTA: Physics-informed test-time adaptation of
 foundation models for regional drought prediction,'' in \textit{Proc. 35th Int. Joint Conf. Artificial Intelligence (IJCAI-26)}, 2026, pp.~7147--7155, doi:10.24963/ijcai.2026/795.
 \bibitem{lyon2009} B. Lyon and S. J. Camargo, ``The seasonally-varying influence of ENSO on rainfall and tropical cyclone activity in the Philippines,'' \textit{Climate Dynamics}, 2009, doi:10.1007/s00382-008-0380-z.
