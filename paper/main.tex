@@ -42,7 +42,7 @@ For LightGBM and random forest it was strongly negative in 2015--16 (skill chang
 ($+0.32$ and $+0.28$), so the pooled effect is not distinguishable from zero. For the three foundation models it was never clearly negative and
 the pooled effect was positive ($+0.11$ to $+0.22$ at three months). The ONI-based trained models forecast drought with
 probability near 0.65 in both events, while drought occurred in 16\% of cases in 2015--16 and 64\% in 1997--98, so the ONI results mostly reflect how widespread each
-drought was and not better discrimination. Regional skill rankings did not carry over from one event to the other. In a descriptive check, rainfed palay production
+drought was and not better discrimination; at three months no model had a ROC AUC clearly above that of climatology in either event. Regional skill rankings did not carry over from one event to the other. In a descriptive check, rainfed palay production
 fell more than irrigated production after dry quarters, mostly through area harvested and less through yield. The models forecast the local drought impact of El Ni\~no, not El Ni\~no itself, and the
 forecasts are research outputs, not official warnings.
 The frozen forecast for November 2026 to January 2027 puts the drought signal in southern Mindanao, with BARMM
@@ -164,12 +164,14 @@ observed droughts that had an alarm, the false alarm rate is the share of non-dr
 \end{equation}
 Climatology never reaches the alarm threshold, so detection numbers are informative only for the other models.
 
+\textbf{Discrimination.} The ROC AUC (area under the relative operating characteristic curve) of $P(\text{SPI}\le -1)$ is the probability that a randomly chosen drought case receives a higher forecast probability than a randomly chosen non-drought case, with ties counted as one half. It is computed from the ranks of the probabilities (the Mann--Whitney form), so it needs no alarm threshold. An AUC of 0.5 means no discrimination and 1 means perfect discrimination. Because the probability is clipped to 0.05 and 0.95, confident forecasts tie at the ends, so the AUC measures ranking with coarse probabilities. The AUC of climatology is reported for reference; it is not exactly 0.5 because its probabilities vary slightly by region and calendar month.
+
 \textbf{Calibration.} The Brier score of $P(\text{SPI}\le -1)$ is the mean squared difference from the 0/1 outcome, and the Brier skill score (BSS)
 is one minus the Brier score over that of climatology. Reliability curves compare the forecast probability, in bins, with the observed
 frequency. Interval coverage is the share of observations between the 0.1 and 0.9 quantiles (nominal 0.80). These are diagnostics computed after
 scoring; nothing was tuned on them.
 
-\textbf{Confidence intervals.} Intervals are 95\% percentile intervals from a circular block bootstrap over forecast origin months (blocks of 3 months, 5000 resamples, fixed seed). All regions of an origin are resampled together because they are strongly correlated, and the model and climatology are resampled together, so the intervals for skill are paired. With 11 origins per window, the intervals describe sampling noise inside the window and not how the results would carry over to other events. No adjustment is made for the many comparisons.
+\textbf{Confidence intervals.} Intervals are 95\% percentile intervals from a circular block bootstrap over forecast origin months (blocks of 3 months, 5000 resamples, fixed seed). All regions of an origin are resampled together because they are strongly correlated, and the model and climatology are resampled together, so the intervals for skill are paired. The AUC, which cannot be summed over origins, is recomputed from all cases of each resample, on the same resampled origins; its difference from the AUC of climatology is paired in the same way. With 11 origins per window, the intervals describe sampling noise inside the window and not how the results would carry over to other events. No adjustment is made for the many comparisons.
 
 \textbf{Pooling and the effect of ONI.} The two El Ni\~no windows are pooled by resampling origins within each window and rebuilding skill from the summed scores, so
 pooled skill is one minus total CRPS over total climatology CRPS. The drier 1997--98 window, where climatology errors are larger, therefore carries more weight, and the per-event numbers are always shown beside the pooled ones.
@@ -313,7 +315,7 @@ Their forecasts without ONI were too wet in 1997--98 (the median above the obser
 Climatology, using the 1967--1996 reference, covered 44\% in 1997--98, so that reference is not representative of that event.
 
 The reliability curves (Fig.~\ref{fig:rel}) show the pattern. At one month the SPI-only curves lie close to or slightly above the diagonal, so those forecasts are slightly under-confident about drought, and the LightGBM-with-ONI curve lies well below it,
-so that run over-warns. At three months, the curves are not monotone for any model: higher forecast probability did not reliably mean higher observed frequency, so there is little real discrimination at this lead.
+so that run over-warns. At three months, the curves are not monotone for any model: higher forecast probability did not reliably mean higher observed frequency, so there is little real discrimination at this lead (the ROC AUC in Table~\ref{tab:auc} agrees).
 The ONI gain at long leads is therefore mostly a level shift that happens to match the event, and the detection scores in the next section agree.
 
 \subsection{Drought Detection}
@@ -329,6 +331,13 @@ With ONI, LightGBM and random forest had hit rates of 0.78 and 0.75 and false al
 Climatology never reaches the alarm threshold, so it has no entry in the table. With the number of droughts given in the table note, these rates have wide uncertainty.
 
 \input{tab_detect}
+
+Table~\ref{tab:auc} gives the ROC AUC, which does not depend on the alarm threshold. At one month every model ranked drought cases well above non-drought cases (AUC 0.85 to 0.92 in both events, every interval above 0.5), against 0.43 and 0.51 for climatology.
+At two months the AUC was 0.55 to 0.82 in 2015--16 and 0.65 to 0.79 in 1997--98. This is better than the hit rates suggest: in 2015--16 the SPI-only models had AUC 0.70 to 0.76 but hit rates of only 0.06 to 0.16, so their probabilities ranked the cases usefully but rarely reached the alarm threshold of 0.5.
+At three months no model had an AUC clearly above that of climatology in either event (every paired interval of the difference includes zero), and Chronos-2 with ONI was clearly below it in 2015--16 (AUC 0.28). Timestral with ONI in 2015--16 was the only run whose interval lay entirely above 0.5 (0.70 [0.60, 0.76]).
+The trained models with ONI had AUC 0.59 to 0.66 at three months in both events, only modest discrimination, which agrees with their low Peirce scores: ONI raised their probabilities for nearly all region-months more than it separated dry from wet ones.
+
+\input{tab_auc}
 
 \subsection{Differences Between Regions}
 Fig.~\ref{fig:region} shows the CRPS skill by region for both El Ni\~no events.
@@ -430,7 +439,7 @@ In this pilot, ready-made foundation models forecast regional SPI-3 at one to th
 All models beat climatology one month ahead in both events, but persistence matched them in 1997--98 and the neutral period gave similar one-month skill, so this should not be read as El Ni\~no-specific warning skill. At three months no model without ONI beat climatology when the two events are pooled.
 
 The effect of ONI is the main finding, and it depends on the event. For the trained models it was strongly negative in 2015--16 and positive in 1997--98, so the pooled effect is not distinguishable from zero. For the foundation models it was never clearly negative and the pooled effect was positive (+0.11 to +0.22 at three months).
-Calibration shows why the trained models behave this way: with ONI they forecast drought with probability near 0.65 whatever the event, so they gain when drought is widespread (64\% of cases in 1997--98) and lose when it is patchy (16\% in 2015--16), and their detection scores at three months stay near 0.1. Regional skill rankings did not carry over between the events, so no region-specific warning follows from this pilot.
+Calibration shows why the trained models behave this way: with ONI they forecast drought with probability near 0.65 whatever the event, so they gain when drought is widespread (64\% of cases in 1997--98) and lose when it is patchy (16\% in 2015--16), and their detection scores at three months stay near 0.1. At three months no model, with or without ONI, discriminated drought from non-drought cases clearly better than climatology (ROC AUC). Regional skill rankings did not carry over between the events, so no region-specific warning follows from this pilot.
 In a descriptive check, rainfed palay production fell more than irrigated production after dry quarters (0.155 log points per SPI unit, bootstrap interval 0.09 to 0.23), mostly through area harvested (0.130) and less through yield (0.024). This supports weighting drought forecasts by rainfed share but is only an association.
 The frozen live forecast for November 2026 to January 2027 is not yet scored. It puts the strongest drought signal in southern Mindanao: BARMM and SOCCSKSARGEN have $P(\text{SPI-3}\le -1)\ge 0.5$ in every learned-model run at one and two months. Weighted by rainfed share, BARMM ranks first for exposure (index 0.50, against 0.19 for the next two regions), followed by Zamboanga, Eastern Visayas, Caraga and Western Visayas. Six regions are forecast at or below climatology. The all-region drought alarms of the trained models with ONI in January 2027 repeat the over-warning seen in the backtests and are not used for the ranking.
 

@@ -14,6 +14,10 @@ What is resampled
 Reported per (event, horizon, model, run)
 - crps_skill, mae_skill = 1 - score_model / score_climatology, with 95% percentile interval and P(skill > 0)
 - peirce = hit rate - false alarm rate (alarm if P(SPI <= -1) >= 0.5, as in score.py), with 95% interval
+- auc = ROC AUC of P(SPI <= -1) (threshold-free discrimination, see score.py), with 95% interval, and
+  auc_minus_clim = AUC of the model minus AUC of climatology on the same resampled origins (paired).
+  AUC is not additive over origins, so it is recomputed from the case-level rows of each resample; it uses the
+  same resampled origins as the CRPS intervals, so adding it does not change any other column.
 - crps_skill_minus_ref: paired difference to a reference model (default lightgbm/none) with its 95% interval
 
 Limits (state them): with ~11 origins per event the intervals are wide; the bootstrap cannot add independent
@@ -28,6 +32,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from folds import CFG, MONTHLY_CSV, ROOT, load_monthly  # noqa: E402
@@ -57,6 +62,26 @@ def metrics(s: dict[str, np.ndarray], idx: np.ndarray) -> dict[str, np.ndarray]:
                 "peirce": t["hit"] / t["ev"] - t["fa"] / t["ne"]}
 
 
+def case_matrix(d: pd.DataFrame, origins: list[str]) -> tuple[np.ndarray, np.ndarray]:
+    """(origin x region) matrices of P(SPI <= -1) and the observed event, for case-level resampling."""
+    p = d.pivot(index="origin", columns="region", values="p_drought").reindex(origins)
+    y = d.pivot(index="origin", columns="region", values="is_drought").reindex(origins)
+    if p.isna().any().any():
+        raise ValueError("AUC bootstrap needs every region at every origin")
+    return p.to_numpy(float), y.to_numpy(bool)
+
+
+def auc_rows(p: np.ndarray, y: np.ndarray, idx: np.ndarray) -> np.ndarray:
+    """ROC AUC for each resample (row of idx); same Mann-Whitney formula as score.roc_auc. NaN if one class."""
+    P = p[idx].reshape(len(idx), -1)
+    Y = y[idx].reshape(len(idx), -1)
+    r = rankdata(P, axis=1)
+    n1 = Y.sum(axis=1)
+    n0 = Y.shape[1] - n1
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return np.where((n1 > 0) & (n0 > 0), ((r * Y).sum(axis=1) - n1 * (n1 + 1) / 2) / (n1 * n0), np.nan)
+
+
 def block_indices(n: int, block: int, reps: int, rng: np.random.Generator) -> np.ndarray:
     nb = -(-n // block)
     starts = rng.integers(0, n, size=(reps, nb))
@@ -80,8 +105,9 @@ def run(paths: list[str], block: int, reps: int, ref: tuple[str, str], seed: int
         rng = np.random.default_rng(seed)                 # same resamples for every model in the cell
         idx = block_indices(len(origins), block, reps, rng)
         full = np.arange(len(origins))[None, :]
-        sums = {}
+        sums, cases = {}, {}
         for (model, run_), d in cell.groupby(["model", "run"]):
+            cases[(model, run_)] = case_matrix(d, origins)
             if model == "climatology":
                 continue
             d = d.merge(clim[(clim["event"] == event) & (clim["horizon"] == h)],
@@ -96,6 +122,11 @@ def run(paths: list[str], block: int, reps: int, ref: tuple[str, str], seed: int
                 lo, hi = ci(boot[k])
                 row.update({k: point[k][0], f"{k}_lo": lo, f"{k}_hi": hi})
             row["p_crps_skill_gt0"] = float(np.mean(boot["crps_skill"] > 0))
+            a_pt, a_bt = auc_rows(*cases[(model, run_)], full)[0], auc_rows(*cases[(model, run_)], idx)
+            c_pt, c_bt = auc_rows(*cases[("climatology", "none")], full)[0], auc_rows(*cases[("climatology", "none")], idx)
+            row.update({"auc": a_pt, "auc_lo": ci(a_bt)[0], "auc_hi": ci(a_bt)[1],
+                        "auc_minus_clim": a_pt - c_pt, "auc_minus_clim_lo": ci(a_bt - c_bt)[0],
+                        "auc_minus_clim_hi": ci(a_bt - c_bt)[1]})
             if ref_m is not None and (model, run_) != ref:
                 lo, hi = ci(boot["crps_skill"] - ref_m)
                 row.update({"crps_skill_minus_ref": point["crps_skill"][0] - metrics(sums[ref], full)["crps_skill"][0],
@@ -113,6 +144,9 @@ def _check_against_score(res: pd.DataFrame, paths: list[str]) -> None:
     m = res.merge(t[by + ["crps_skill", "mae_skill"]], on=by, suffixes=("", "_ref"))
     assert np.allclose(m["crps_skill"], m["crps_skill_ref"], atol=1e-9), "bootstrap point estimate != score.py"
     assert np.allclose(m["mae_skill"], m["mae_skill_ref"], atol=1e-9)
+    t2 = sc.summarize(df, by)[by + ["auc"]]
+    m2 = res.merge(t2, on=by, suffixes=("", "_ref"))
+    assert np.allclose(m2["auc"], m2["auc_ref"], atol=1e-9, equal_nan=True), "bootstrap AUC != score.py"
 
 
 def main() -> None:
@@ -135,8 +169,9 @@ def main() -> None:
     show = res.copy()
     show["CRPS skill [95% CI]"] = show.apply(lambda r: f"{r.crps_skill:+.2f} [{r.crps_skill_lo:+.2f}, {r.crps_skill_hi:+.2f}]", axis=1)
     show["Peirce [95% CI]"] = show.apply(lambda r: f"{r.peirce:.2f} [{r.peirce_lo:.2f}, {r.peirce_hi:.2f}]", axis=1)
+    show["AUC [95% CI]"] = show.apply(lambda r: f"{r.auc:.2f} [{r.auc_lo:.2f}, {r.auc_hi:.2f}]", axis=1)
     show["P(skill>0)"] = show["p_crps_skill_gt0"].round(2)
-    print(show[["event", "horizon", "model", "run", "CRPS skill [95% CI]", "P(skill>0)", "Peirce [95% CI]"]]
+    print(show[["event", "horizon", "model", "run", "CRPS skill [95% CI]", "P(skill>0)", "Peirce [95% CI]", "AUC [95% CI]"]]
           .sort_values(["event", "horizon", "model", "run"]).to_string(index=False))
 
 

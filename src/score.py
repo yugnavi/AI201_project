@@ -14,6 +14,10 @@ Definitions
 - Detection event: observed SPI <= -1. Alarm: P(SPI <= -1) >= alarm_prob (default 0.5).
   hit rate = alarms / events; false alarm rate = alarms / non-events;
   Peirce (Hanssen-Kuipers) skill = hit rate - false alarm rate.
+- ROC AUC of P(SPI <= -1) against the observed event: the probability that a randomly chosen drought case gets a
+  higher forecast probability than a randomly chosen non-drought case (ties count half). 0.5 = no discrimination,
+  1 = perfect. It does not depend on the alarm threshold. Because P is clipped to [0.05, 0.95], many confident
+  forecasts tie at the ends, so AUC here measures ranking with coarse probabilities.
 - Skill = 1 - score_model / score_climatology (MAE, CRPS). Positive = beats climatology.
 """
 from __future__ import annotations
@@ -23,6 +27,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import rankdata
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from folds import CFG, MONTHLY_CSV, QCOLS, QUANTILES, event_spi, load_monthly  # noqa: E402
@@ -69,6 +74,17 @@ def add_metrics(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
+def roc_auc(p: np.ndarray, y: np.ndarray) -> float:
+    """ROC AUC via the Mann-Whitney U statistic (average ranks, so ties count half). NaN if only one class."""
+    p, y = np.asarray(p, float), np.asarray(y, bool)
+    n1 = int(y.sum())
+    n0 = len(y) - n1
+    if n1 == 0 or n0 == 0:
+        return np.nan
+    r = rankdata(p)
+    return float((r[y].sum() - n1 * (n1 + 1) / 2) / (n1 * n0))
+
+
 def detection(df: pd.DataFrame, alarm_prob: float = 0.5) -> pd.Series:
     alarm = df["p_drought"] >= alarm_prob
     ev = df["is_drought"]
@@ -76,7 +92,8 @@ def detection(df: pd.DataFrame, alarm_prob: float = 0.5) -> pd.Series:
     hit = (alarm & ev).sum() / n_ev if n_ev else np.nan
     far = (alarm & ~ev).sum() / n_ne if n_ne else np.nan
     return pd.Series({"n": len(df), "n_events": int(n_ev), "hit_rate": hit, "false_alarm_rate": far,
-                      "peirce": hit - far if n_ev and n_ne else np.nan})
+                      "peirce": hit - far if n_ev and n_ne else np.nan,
+                      "auc": roc_auc(df["p_drought"].to_numpy(), ev.to_numpy())})
 
 
 def summarize(df: pd.DataFrame, by: list[str]) -> pd.DataFrame:
@@ -133,6 +150,15 @@ def _self_test() -> None:
     informed = (0.8 * obs + rng.normal(scale=0.6, size=n))[:, None] + 0.6 * z[None, :]
     d = detection(frame(informed), 0.5)
     assert d["peirce"] > 0.3, d
+    # ROC AUC: no information -> 0.5; informative -> well above 0.5; reversed ranking -> 1 - AUC; perfect -> 1
+    assert abs(detection(frame(good))["auc"] - 0.5) < 1e-9
+    assert d["auc"] > 0.75, d
+    y = obs <= THR
+    assert abs(roc_auc(-obs, y) - 1.0) < 1e-12 and abs(roc_auc(obs, y)) < 1e-12
+    pr = rng.random(n)
+    assert abs(roc_auc(pr, y) + roc_auc(-pr, y) - 1.0) < 1e-12
+    assert abs(roc_auc(np.array([0.1, 0.4, 0.35, 0.8]), np.array([0, 0, 1, 1])) - 0.75) < 1e-12   # textbook case
+    assert np.isnan(roc_auc(pr, np.zeros(n, bool)))
     print("score self-test OK")
 
 

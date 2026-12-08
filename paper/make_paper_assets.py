@@ -3,6 +3,7 @@
     .venv/bin/python paper/make_paper_assets.py
 
 Reads : results/scores/headline.csv, by_region.csv           (E2015, NEUTRAL)
+        results/scores/bootstrap_{E2015,E1997}_block3.csv  (ROC AUC with 95% intervals)
         results/scores_E1997/headline.csv, by_region.csv     (E1997)
         results/scores_extra/pooled_skill_E2015_E1997.csv, oni_effect_E2015_E1997.csv,
                              oni_effect_by_region_E2015_E1997.csv, calibration_summary_E2015_E1997.csv,
@@ -202,6 +203,30 @@ write("tab_detect", "Drought Detection: Hit Rate / False Alarm Rate (SPI $\\le -
       note=f"Observed droughts of {ntot} forecasts per cell: 2015--16 {nd[('E2015',1)]}, {nd[('E2015',2)]}, {nd[('E2015',3)]}; "
            f"1997--98 {nd[('E1997',1)]}, {nd[('E1997',2)]}, {nd[('E1997',3)]} at 1, 2, 3 months. Peirce score = hit rate minus false alarm rate.")
 
+# ROC AUC (threshold-free discrimination), both events, with 95% block-bootstrap intervals
+boot = pd.concat([pd.read_csv(ROOT / f"results/scores/bootstrap_{ev}_block3.csv") for ev in ["E2015", "E1997"]],
+                 ignore_index=True)
+body = []
+for m, run, rn in MR:
+    cells = []
+    for ev in ["E2015", "E1997"]:
+        for h in [1, 2, 3]:
+            r = boot[(boot.event == ev) & (boot.horizon == h) & (boot.model == m) & (boot["run"] == run)]
+            c = est_ci(r.auc.iloc[0], r.auc_lo.iloc[0], r.auc_hi.iloc[0]) if len(r) else "--"
+            cells.append(rf"\textbf{{{c}}}" if len(r) and r.auc_lo.iloc[0] > 0.5 else c)
+    body.append(f"{NAMES[m]} & {rn} & " + " & ".join(cells) + r" \\ \hline")
+clim_auc = [fmt(head[(head.event == ev) & (head.horizon == h) & (head.model == "climatology")]["auc"].iloc[0])
+            for ev in ["E2015", "E1997"] for h in [1, 2, 3]]
+body.append("Climatology & -- & " + " & ".join(clim_auc) + r" \\ \hline")
+write("tab_auc", "ROC AUC of the Forecast Drought Probability $P(\\text{SPI}\\le -1)$ (95\\% Block-Bootstrap Interval)", "tab:auc",
+      "|l|l|ccc|ccc|",
+      [r" & & \multicolumn{3}{c|}{2015--16 El Ni\~no} & \multicolumn{3}{c|}{1997--98 El Ni\~no} \\ \hline",
+       r"\textbf{Model} & \textbf{Run} & 1 mo & 2 mo & 3 mo & 1 mo & 2 mo & 3 mo \\ \hline"],
+      body, wide=True,
+      note="0.5 means no discrimination and 1 means every drought case got a higher probability than every non-drought case. "
+           "Bold: interval entirely above 0.5. Climatology is a point value; its probabilities vary only slightly by region and "
+           "calendar month, so its AUC is not exactly 0.5.")
+
 # calibration at 3 months
 body = []
 for m, run, rn in MR:
@@ -285,6 +310,17 @@ for ev in events3:
         out.append(f"{ev} h{h}: n_events={int(d.n_events.iloc[0])}  SPI-only skill range "
                    f"{uni.crps_skill.min():.2f}..{uni.crps_skill.max():.2f}; persistence {d[d.model=='persistence'].crps_skill.iloc[0]:.2f}; "
                    f"clim crps {d[d.model=='climatology'].crps.iloc[0]:.3f}")
+
+for ev in ["E2015", "E1997"]:
+    for h in [1, 2, 3]:
+        d = boot[(boot.event == ev) & (boot.horizon == h)]
+        uni, wo = d[d.model.isin(SPI_MODELS) & (d.run == "none")], d[d.run == "oni"]
+        out.append(f"{ev} h{h} AUC: SPI-only {uni.auc.min():.2f}..{uni.auc.max():.2f}; +ONI {wo.auc.min():.2f}..{wo.auc.max():.2f}; "
+                   f"persistence {d[d.model=='persistence'].auc.iloc[0]:.2f}; climatology "
+                   f"{head[(head.event==ev)&(head.horizon==h)&(head.model=='climatology')].auc.iloc[0]:.2f}; "
+                   f"lo>0.5: {', '.join(d[d.auc_lo>0.5].model + '/' + d[d.auc_lo>0.5].run) or 'none'}; "
+                   f"AUC-clim lo>0: {', '.join(d[d.auc_minus_clim_lo>0].model + '/' + d[d.auc_minus_clim_lo>0].run) or 'none'}; "
+                   f"hi<0: {', '.join(d[d.auc_minus_clim_hi<0].model + '/' + d[d.auc_minus_clim_hi<0].run) or 'none'}")
 
 # regional consistency across the two El Nino events (SPI-only, mean over the five non-baseline models)
 rr = reg[(reg.run == "none") & reg.model.isin(SPI_MODELS) & reg.event.isin(["E2015", "E1997"])]
