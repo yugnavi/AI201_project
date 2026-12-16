@@ -23,7 +23,7 @@ const HEX = THEME.colors;
 const pres = new pptxgen();
 pres.layout = "LAYOUT_16x9"; // 10 x 5.625 in
 pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-pres.title = "Early Warning of Super El Niño Drought in the Philippines";
+pres.title = "TUYOT: Zero-Shot Foundation Models for Super El Niño Drought Early Warning in the Philippines";
 pres.author = "Guy Ivan Ocon";
 const C = pres.SchemeColor;
 
@@ -98,7 +98,7 @@ function legend(s, x, y, items) {
 // ====== 1. Title ======
 {
   const s = pres.addSlide({ masterName: "TITLE_DARK" });
-  s.addText("Early Warning of Super El Niño Drought in the Philippines", { placeholder: "title" });
+  s.addText("TUYOT: Zero-Shot Foundation Models for Super El Niño Drought Early Warning in the Philippines", { placeholder: "title" });
   s.addText("Zero-shot time series foundation models vs machine learning, with a live forecast for 2026–27", { placeholder: "body" });
   s.addText([
     { text: "Guy Ivan Ocon", options: { bold: true, breakLine: true } },

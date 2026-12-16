@@ -1,11 +1,9 @@
-"""Exploratory data analysis of the currently available data (read-only on data/raw and data/processed).
+"""Exploratory data analysis of the available data (read-only on data/raw and data/processed).
 
 Usage:  .venv/bin/python src/eda.py
 Output: results/eda/tables/*.csv, results/eda/figures/*.png, results/eda/eda_log.txt
 
-Leakage note: SPI-3 is always computed with the event-specific 30-year reference from spi.reference_for
-(rule 1). The correlation section (ONI vs SPI) is DESCRIPTIVE ONLY and uses the E2015 reference applied
-to the whole series; nothing here feeds a model.
+The ONI-SPI correlations are descriptive only (E2015 reference, whole series). Nothing here feeds a model.
 """
 from __future__ import annotations
 
@@ -55,7 +53,6 @@ def fig_save(name):
 
 plt.rcParams.update({"axes.spines.top": False, "axes.spines.right": False, "font.size": 9})
 
-# ------------------------------------------------------------------ 1. inventory + daily quality
 log("=" * 70, "\n1. RAW DAILY WEATHER (per sample point)\n", "=" * 70)
 rows, daily_all = [], {}
 for code, info in REG.items():
@@ -120,7 +117,6 @@ dec_s["annual_mm"] = dec_s.mean_daily_mm * 365.25
 save(dec_s, "03_era5_homogeneity_by_decade.csv")
 log("ERA5 homogeneity by decade (mean of all points):\n", dec_s.round(3).to_string())
 
-# ------------------------------------------------------------------ 2. monthly regional
 log("\n", "=" * 70, "\n2. MONTHLY REGIONAL SERIES\n", "=" * 70)
 rm = pd.read_csv(PROC / "region_monthly.csv")
 rm["period"] = pd.PeriodIndex(rm.month, freq="M")
@@ -199,7 +195,6 @@ agree = pd.DataFrame(agree)
 save(agree, "07_within_region_point_agreement.csv", index=False)
 log("within-region point agreement (monthly precip r):\n", agree.round(2).to_string(index=False))
 
-# ------------------------------------------------------------------ 3. climatology / seasonality / trend
 log("\n", "=" * 70, "\n3. SEASONALITY AND TRENDS\n", "=" * 70)
 clim = P.groupby(P.index.month).mean()
 climT = T.groupby(T.index.month).mean()
@@ -234,7 +229,6 @@ step = pd.DataFrame({"mean_1950_78": ann.loc[1950:1978].mean(), "mean_1979_2008"
 save(step, "12_pre_post_1979_step.csv")
 log("pre/post-1979 annual precip step:\n", step.round(2).to_string())
 
-# ------------------------------------------------------------------ 4. ONI
 log("\n", "=" * 70, "\n4. ONI\n", "=" * 70)
 oni = pd.read_csv(RAW / "oni" / "oni_monthly.csv")
 oni["period"] = pd.PeriodIndex(oni.month, freq="M")
@@ -257,7 +251,6 @@ log("recent ONI (2026):", oni[oni.month >= "2026-01"].set_index("month").oni.rou
 chk = oni.set_index("period").oni.reindex(ONI.index)
 log("ONI in region_monthly vs oni_monthly max abs diff:", float(np.nanmax(np.abs(chk.values - ONI.values))))
 
-# ------------------------------------------------------------------ 5. SPI-3 event analysis
 log("\n", "=" * 70, "\n5. SPI-3 AROUND SUPER EL NINO EVENTS (event-specific reference, leakage-free)\n", "=" * 70)
 Pc = P.dropna()  # complete rows only
 SPI, REFS = {}, {}
@@ -376,7 +369,6 @@ for ax, (e, v) in zip(axes, EVENTS.items()):
 axes[0].set_ylabel("SPI-3")
 fig_save("03_spi_median_vs_oni_events.png")
 
-# ------------------------------------------------------------------ 6. correlations
 log("\n", "=" * 70, "\n6. CORRELATIONS (descriptive; E2015 SPI reference, whole series)\n", "=" * 70)
 S0 = SPI["E2015"]
 cr = S0.loc["1979-01":"2026-10"].corr()
@@ -439,7 +431,6 @@ tp = pd.DataFrame({c: [P[c].corr(T[c]), T[c].corr(ONI), (T[c] - T[c].groupby(T.i
 save(tp, "20_temp_precip_oni_corr.csv")
 log("temperature relationships:\n", tp.round(2).to_string())
 
-# ------------------------------------------------------------------ 7. descriptive figures
 fig, axes = plt.subplots(1, 2, figsize=(12, 4))
 for c in avail:
     axes[0].plot(range(1, 13), clim[c], label=c)
@@ -486,7 +477,6 @@ dec_s["annual_mm"].plot(kind="bar", ax=axes[1], color="C2")
 axes[1].set_title("Implied annual rainfall (mm) by decade")
 fig_save("10_era5_homogeneity.png")
 
-# ------------------------------------------------------------------ 8. PSA
 log("\n", "=" * 70, "\n8. PSA PALAY (rainfed vs irrigated)\n", "=" * 70)
 raw = pd.read_csv(RAW / "psa" / "palay_ecosystem.csv")
 vc = [c for c in raw.columns if "Quarter" in c]

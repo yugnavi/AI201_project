@@ -1,0 +1,9 @@
+% Methodology overview (rotated, full page). Source: diagrams/source/make_methodology_hybrid.py;
+% regenerate with .venv/bin/python diagrams/source/make_methodology_hybrid.py, then copy
+% diagrams/methodology/hybrid/methodology_hybrid.pdf to paper/figures/fig_methodology.pdf.
+\begin{sidewaysfigure*}
+\centering
+\includegraphics[height=0.81\textwidth]{figures/fig_methodology.pdf}
+\caption{Methodology. \textbf{(A)} ERA5 rainfall, the NOAA ONI and PSA rice production are prepared into SPI-3, a lagged ONI input and a rainfed share. Seven methods forecast SPI-3 1 to 3 months ahead, with SPI-3 only (Run 1) or with ONI added (Run 2; not for the baselines). Trained models are fitted on history before each window; foundation models run zero-shot. Forecasts are backtested (1997--98, 2015--16, 2012--13 neutral) and issued prospectively (data to October 2026, frozen and hashed). Exposure is forecast drought probability (mean of LightGBM, Chronos-2, TimesFM; SPI-only runs) times rainfed share: an association, not a crop-loss prediction or an official warning. Numbered circles mark the safeguards of Section~\ref{sec:design}. \textbf{(B)} Construction of SPI-3. The output sketch in (A) is schematic.}
+\label{fig:method}
+\end{sidewaysfigure*}

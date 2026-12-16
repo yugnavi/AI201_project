@@ -1,18 +1,11 @@
 """Download daily ERA5 precipitation and mean temperature for every region point (Open-Meteo).
 
-Usage:
     python src/download_weather.py            # all points, skips finished ones
-    python src/download_weather.py --test     # one point, one month (quick connectivity check)
+    python src/download_weather.py --test     # one point, one month (connectivity check)
 
-Output:
-    data/raw/weather/<REGION>_p<k>.csv  columns: date, precipitation_sum, temperature_2m_mean
-    data/raw/weather/MANIFEST.json      source URL pattern, model, dates, row counts, SHA-256
-
-Notes:
-* Open-Meteo Historical Weather API, no key for non-commercial use.
-  Credit: "Generated using Copernicus Climate Change Service information".
-* The whole series uses ONE model (ERA5) so 1940 and 2026 are comparable.
-* Requests are split into chunks (config: chunk_years) with a pause, to respect rate limits.
+Output: data/raw/weather/<REGION>_p<k>.csv and MANIFEST.json. One model (ERA5) for the whole series,
+so 1940 and 2026 are comparable.
+Credit: "Generated using Copernicus Climate Change Service information".
 """
 from __future__ import annotations
 

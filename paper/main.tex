@@ -1,23 +1,24 @@
-% DRAFT in IEEE conference format (same style as PA2).
-% Backtest numbers come from the 17-region runs; tables and figures are built by
-% paper/make_paper_assets.py from results/scores*, and the numbers quoted in the text are listed in paper/numbers.txt and results/scores_extra/.
+% IEEE conference format (same style as PA1 and PA2), 10-page version with exploratory data analysis (EDA).
+% Tables and figures are built by paper/make_paper_assets.py, make_compact_tables.py and make_eda_assets.py from results/;
+% the numbers quoted in the text are listed in paper/numbers.txt, paper/eda_numbers.txt and results/scores_extra/.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
+\usepackage{rotating}
 \usepackage{array}
+\usepackage{colortbl}
 \usepackage{adjustbox}
 \usepackage{xcolor}
 \usepackage{microtype}
 \usepackage[hidelinks]{hyperref}
-\newcommand{\todo}[1]{\textbf{\textcolor{red}{[#1]}}}
 \newcommand{\code}[1]{\texttt{#1}}
 
 \begin{document}
 
 \title{\fontsize{19}{23}\selectfont Benchmarking Zero-Shot Time Series Foundation Models\\[2pt]
 against Machine Learning for Regional Drought Early Warning\\[2pt]
-during Super El Ni\~no Events in the Philippines}
+during El Ni\~no Events in the Philippines}
 
 \author{\IEEEauthorblockN{Guy Ivan Ocon}
 \IEEEauthorblockA{\textit{National Graduate School of Engineering}\\
@@ -29,450 +30,274 @@ gdocon@up.edu.ph}}
 \maketitle
 
 \begin{abstract}
-This paper asks whether pretrained time series foundation models, used zero-shot, meaning untuned and as released with no training on local data, can give useful
-short-lead warning of regional drought in the Philippines during Super El Ni\~no years, and how they compare with trained
-machine-learning models and with simple baselines. The drought measure is the 3-month Standardized Precipitation Index (SPI-3)
-of 17 regions, computed from ERA5 reanalysis rainfall, and forecasts are made 1 to 3 months ahead. Three foundation models
-(Chronos-2, TimesFM~2.5, Timestral), two machine-learning models (LightGBM, random forest), and two baselines (climatology,
-persistence) are compared on the 1997--98 and 2015--16 Super El Ni\~nos and a neutral period, with and without the Oceanic Ni\~no
-Index (ONI) as an input. Strict rules keep future information out of every forecast. Every model beat climatology at one month
-ahead in both events (CRPS skill 0.28 to 0.39 in 2015--16 and 0.50 to 0.55 in 1997--98 without ONI), and persistence matched them in 1997--98.
-At three months no model beat climatology in 2015--16, and with both events pooled no model without ONI did. The effect of ONI depended on the event.
-For LightGBM and random forest it was strongly negative in 2015--16 (skill change of $-0.73$ and $-0.78$ at three months) and positive in 1997--98
-($+0.32$ and $+0.28$), so the pooled effect is not distinguishable from zero. For the three foundation models it was never clearly negative and
-the pooled effect was positive ($+0.11$ to $+0.22$ at three months). The ONI-based trained models forecast drought with
-probability near 0.65 in both events, while drought occurred in 16\% of cases in 2015--16 and 64\% in 1997--98, so the ONI results mostly reflect how widespread each
-drought was and not better discrimination; at three months no model had a ROC AUC clearly above that of climatology in either event. Regional skill rankings did not carry over from one event to the other. In a descriptive check, rainfed palay production
-fell more than irrigated production after dry quarters, mostly through area harvested and less through yield. The models forecast the local drought impact of El Ni\~no, not El Ni\~no itself, and the
-forecasts are research outputs, not official warnings.
-The frozen forecast for November 2026 to January 2027 puts the drought signal in southern Mindanao, with BARMM
-and SOCCSKSARGEN above 0.5 in every learned model at one and two months, and ranks BARMM first for rainfed-rice exposure; this is not yet scored.
+This paper tests whether ready-made forecasting models can warn of regional drought in the Philippines one to three months ahead during El Ni\~no years.
+Three pretrained time series foundation models (Chronos-2, TimesFM~2.5, Timestral) are used zero-shot, with no local training, and compared with LightGBM, random forest, climatology, persistence and two simple ONI baselines.
+Drought is measured by the 3-month Standardized Precipitation Index (SPI-3) of 17 regions from ERA5 rainfall, and forecasts are scored on five El Ni\~no windows, a neutral year and a recent window, with and without the Oceanic Ni\~no Index (ONI), under five rules that keep future information out.
+Every model beat climatology at one month, but a shuffled-rainfall test shows that about 0.30 of that skill comes from overlapping SPI windows. At three months no model without ONI beat climatology, even with any one event left out.
+ONI helped the foundation models in 14 of 15 event--model pairs, but a simple ONI regression did about as well, and for the tree models the effect changed sign between events. Regional rankings did not carry over.
+Rainfed rice production fell more than irrigated production after dry quarters. The frozen forecast for November 2026 to January 2027 ranks BARMM first for rainfed-rice exposure. Its first month is scored in an interim addendum.
+The models forecast the local drought impact of El Ni\~no, not El Ni\~no itself, and are not official warnings.
 \end{abstract}
 
 \begin{IEEEkeywords}
-drought early warning, SPI, time series foundation models, zero-shot forecasting, El Ni\~no, Philippines, LightGBM
+drought early warning, SPI, time series foundation models, zero-shot forecasting, exploratory data analysis, El Ni\~no, Philippines
 \end{IEEEkeywords}
 
 \section{Introduction}
-A very strong El Ni\~no is under way in 2026. The national weather service, PAGASA, expects it to peak around the end of 2026 and
-to persist into the first half of 2027 \cite{pagasa2026}. Dry spells during such events can hurt rice
-farms that depend on rain. The question here is a practical one: can cheap, ready-made forecasting models give Philippine
-regions useful drought warning, and which rainfed-rice areas are most exposed?
+El Ni\~no is a warming of the tropical Pacific Ocean that shifts rainfall patterns around the world. Its strength is tracked by the Oceanic Ni\~no Index (ONI). Events differ in strength: 1997--98 and 2015--16 were very strong (``Super El Ni\~nos''), 2009--10 and 2023--24 strong, and 2018--19 weak.
+In the Philippines it is often followed by below-normal rainfall, and rainfed rice farms, which depend on rain and not on irrigation, are the most exposed. A very strong El Ni\~no is under way in 2026. The national weather service, PAGASA, expects it to peak around the end of 2026 and to persist into the first half of 2027 \cite{pagasa2026}.
+A \emph{drought early warning} gives farmers and local offices a few months to prepare. The question is whether cheap, ready-made models can give it, and which rainfed-rice areas are most exposed.
 
-In plain terms, a time series foundation model is a large neural network that was trained once on a very wide collection of
-time series from many fields, and that can then forecast a new series it has never seen, with no further training. This is
-called zero-shot forecasting. If it works for drought, a local office could use it on a laptop.
+A time series foundation model is a large neural network trained once on a very wide collection of time series from many fields. It can then forecast a new series it has never seen, with no further training, which is called zero-shot forecasting. If this works, a local office could run it on a laptop.
+\textbf{Related work.} Deep learning models, mostly recurrent networks trained on one site's history, are widely used to forecast SPI-type drought indices, and a recent review notes that their success depends on data availability and quality \cite{gyaneshwar2023}. Foundation models are newer.
+Gao \textit{et al.}\ propose two inference-time wrappers around a frozen foundation model for one-month-ahead SPEI drought forecasting at South Australian sites \cite{gao2026}, and PhyTTA (IJCAI 2026) learns an online correction of the frozen model's one-step residual \cite{phytta2026}. Both adapt the models. This paper uses them without adaptation.
+For the Philippines, PAGASA monitors drought operationally with ground-based indices such as SPI and percent of normal precipitation, and satellite vegetation indices have been tested for rice drought in 2000--2024 \cite{labisores2025}.
+On ENSO and rainfall, Lyon and Camargo used station-based rainfall for 1950--2002 and the ten strongest events of each phase to show that El Ni\~no brings above-average rainfall to the north-central Philippines in July to September, and that anomalies of opposite sign, significant over virtually all of the country, follow in October to December. The reversal repeats in prolonged events \cite{lyon2009,lyon2006}.
+The ENSO signal is therefore seasonal, and a single ONI--rainfall relation for all months and regions may be too crude for trained models (Section~\ref{sec:eda}). This was not tested here.
+This paper does not claim to be the first to forecast drought with foundation models. It tests plain zero-shot use, in the Philippines, on El Ni\~no events of different strength, against machine learning and climatology, with a timestamped live forecast and a rainfed-rice exposure layer.
 
-% NOTE: the Gao et al. description comes from the full arXiv text (read 2 Dec 2026). The PhyTTA description comes from the IJCAI abstract page only; its full text has not been read. Lyon and Camargo (below) is abstract-only (paywalled).
-Foundation models have recently been applied to drought. Gao et al.\ propose two inference-time wrappers that leave a frozen
-foundation model unchanged and target one-month-ahead SPEI drought forecasting at South Australian sites \cite{gao2026}. PhyTTA, presented at IJCAI 2026, keeps the
-foundation model frozen and learns an online correction of its one-step residual, and it is evaluated on South Australian locations and three other regions
-\cite{phytta2026}. Both adapt the models with feedback or extra components; this paper uses them without any adaptation.
+\textbf{Scope of claims.} The paper does not forecast El Ni\~no, which is done by climate agencies. ONI is only an optional input. It forecasts the local drought impact. The forecasts are not official warnings, and PAGASA remains the authority. The output is called drought early warning and not rice yield prediction.
 
-For the Philippines, the ENSO rainfall signal depends on the season. Lyon and Camargo report that rainfall in the north-central Philippines tends to be above average in summer of El Ni\~no years and that rainfall anomalies of opposite sign develop across the country in the following fall \cite{lyon2009} (taken from the abstract; the full paper has not been read here). A single relation between ONI and rainfall for all months and regions may therefore be too crude for the trained models, which fits the event-dependent effect of ONI found in Section~IV-B, but this was not tested.
-This paper does not claim to be the first to forecast drought with foundation models. It differs in what it tests: plain zero-shot
-use, in the Philippines, on Super El Ni\~no events, against both machine learning and climatology, with a timestamped live forecast
-and a rainfed-rice exposure layer.
+The questions are: (1) how well do zero-shot foundation models forecast regional SPI-3 at 1 to 3 months in past El Ni\~no events, compared with machine learning and baselines; (2) does adding ONI help, and which model type does it help; (3) in which regions is the warning better than climatology, and which rainfed-rice areas are most exposed; (4) what do the models forecast for November 2026 to January 2027. These are questions, not expected results: ``no model beats climatology at 3 months'' would be a valid answer.
+Section~II describes the drought index, the models and the measures. Section~III describes the data, the exploratory analysis and the experimental design. Section~IV presents and discusses the results and limitations, and Section~V concludes.
 
-\textbf{Scope of claims.} The paper does not forecast El Ni\~no. ENSO is forecast by climate agencies, and ONI is used only as an
-optional input. The paper forecasts the local drought impact. The forecasts are not official warnings, and PAGASA remains the
-authority. The output is called drought early warning and not rice yield prediction.
-
-The questions are: (1) in past Super El Ni\~nos, how well do zero-shot foundation models forecast regional SPI-3 at 1 to 3
-months, compared with machine learning and with baselines; (2) does adding ONI help, and does it help foundation models or
-machine learning more; (3) in which regions is the warning usable, meaning better than climatology; (4) what do the models
-forecast for November 2026 to January 2027. These are questions, not expected results; ``no model beats climatology at 3
-months'' would be a valid answer.
-
-Section~II describes the drought index and the models. Section~III describes the data and the experimental design. Section~IV
-gives the results and limitations, and Section~V concludes.
-
-\section{Drought Index and Forecasting Models}
+\section{Drought Index, Models and Measures}
 
 \subsection{Standardized Precipitation Index}
-The 3-month Standardized Precipitation Index (SPI-3) \cite{mckee1993} turns rainfall into a score that says how unusually wet
-or dry the last three months were compared with a reference period. First, monthly rainfall is summed over a rolling window of
-three months ending at month $t$. Then, for each calendar month separately, a gamma distribution with location fixed at 0 is
-fitted to the positive window sums in the reference period, and $q$ is the share of zero sums. For a window sum $x$,
+The 3-month Standardized Precipitation Index (SPI-3) \cite{mckee1993} says how unusually wet or dry the last three months were. Monthly rainfall is first summed over a rolling window of three months ending at month $t$.
+For each calendar month separately, a gamma distribution with location fixed at 0 is fitted to the positive window sums of a reference period, and $q$ is the share of zero sums. For a window sum $x$,
 \begin{equation}
 H(x) = q + (1-q)\,G(x;\hat a,\hat\beta), \qquad \text{SPI} = \Phi^{-1}\!\big(H(x)\big),
 \label{eq:spi}
 \end{equation}
-where $G$ is the fitted gamma distribution function, $\Phi^{-1}$ is the inverse standard normal distribution function, and $H$ is
-clipped to $[10^{-6},\,1-10^{-6}]$. In words, SPI is how many standard deviations a three-month rainfall total is from normal. A
-region-month is counted as a drought if SPI-3 $\le -1$, which is moderate drought or worse.
-
-\textbf{Reference period.} The reference is the 30 calendar years before the year in which each event window starts (for the
-2015--16 event, 1985--2014; for 1997--98, 1967--1996). It is never fitted on the full series, so no later rainfall can shape the index used to forecast it.
+where $G$ is the fitted gamma distribution function, $\Phi^{-1}$ is the inverse standard normal distribution function, and $H$ is clipped to $[10^{-6},1-10^{-6}]$. In words, SPI is the number of standard deviations a three-month total is from normal.
+A region-month is a drought if SPI-3 $\le -1$, which is moderate drought or worse in the McKee classes used by the WMO \cite{mckee1993,wmo2012,edo2025}. For a standard normal index this happens in 15.9\% of months \cite{edo2025}, so drought is a minority class but not a rare one.
+The three-month scale is close to one rice crop season; this is a design choice and not taken from a source.
+The \textbf{reference} is the 30 calendar years before the year in which each event window starts (1985--2014 for 2015--16, 1967--1996 for 1997--98), so no later rainfall shapes the index used to forecast it.
 
 \subsection{Models}
-Forecasts are probabilistic. Each model gives quantiles from 0.1 to 0.9 in steps of 0.1, and the median is the point forecast.
-Table~\ref{tab:models} lists the models.
-
-\begin{table}[t]
-\caption{Models Compared}
-\label{tab:models}
-\centering\small
-\renewcommand{\arraystretch}{1.15}
-\begin{tabular}{|p{1.9cm}|p{1.5cm}|p{3.9cm}|}
-\hline
-\textbf{Model} & \textbf{Type} & \textbf{Notes} \\ \hline
-Climatology & baseline & Empirical quantiles of reference-period SPI for the target calendar month, per region \\ \hline
-Persistence & baseline & Last SPI plus empirical quantiles of persistence errors at that horizon (training period only) \\ \hline
-LightGBM & ML & One quantile model per run, horizon and quantile; pooled over regions; fixed settings (150 trees, rate 0.05, 15 leaves) \\ \hline
-Random forest & ML & 300 trees, leaf size 20; quantiles from out-of-bag residuals (training data only) \\ \hline
-Chronos-2 \cite{chronos2} & zero-shot & \code{amazon/chronos-2}, chronos-forecasting 2.3.2 \\ \hline
-TimesFM 2.5 \cite{timesfm,timesfm25} & zero-shot & \code{google/timesfm-2.5-200m-pytorch}, timesfm package 3.0.2 \\ \hline
-Timestral \cite{timestral} & zero-shot & \code{mistralai/Timestral-209M}, pinned revision, timestral 1.0.0 \\ \hline
-\end{tabular}
-\end{table}
-
-The machine-learning models use the SPI at lags 0, 1, 2, 3, 5, 8 and 11 and the sine and cosine of the calendar month as features. The
-runs with ONI add ONI at lags 1 to 3. The foundation models receive the last 240 months of SPI-3. No model is fine-tuned. Model settings are fixed in the code and configuration, and the foundation-model revisions are pinned.
-The first 2015--16 scores were run on 11 of the 17 regions. After they were seen, the code was edited and the 17-region runs were made. To check that no setting changed, the final code was re-run on the same 11 regions, and every forecast quantile matched the first outputs for all models and runs (differences of 0 for the foundation models and at most $2\times10^{-15}$ for random forest). This shows that the settings in use are the settings behind the first scores. It cannot show that nothing was adjusted before those first scores were seen, and the 11-region run came after a smoke test that printed a forecast next to an observed value.
-
-\textbf{With and without ONI.} Every model except the baselines is run twice: with SPI only, and with SPI plus ONI. Chronos-2 and Timestral
-receive ONI as a native past-only covariate, with the value at the origin month left missing. TimesFM~2.5 has no
-past-only covariate mode, because its covariate path needs values over the forecast horizon, which are unknown at the origin.
-For TimesFM the last known ONI is therefore carried forward over the horizon. The ``with ONI'' comparison is thus not the
-same treatment for all models.
+Each model gives the quantiles 0.1 to 0.9 in steps of 0.1, and the median is the point forecast.
+\emph{Climatology} uses the empirical quantiles of reference-period SPI for the target calendar month and region. \emph{Persistence} uses the last SPI plus empirical quantiles of its past errors at that horizon.
+\emph{LightGBM} (one quantile model per horizon and level; 150 trees, rate 0.05, 15 leaves) and \emph{random forest} (300 trees, leaf size 20; quantiles from out-of-bag residuals) are pooled over regions and use SPI at lags 0, 1, 2, 3, 5, 8 and 11 and the sine and cosine of the calendar month.
+The foundation models, Chronos-2 \cite{chronos2}, TimesFM~2.5 \cite{timesfm,timesfm25} and Timestral \cite{timestral}, receive the last 240 months of SPI-3, with pinned model revisions and no fine-tuning.
+Two simple ENSO-aware baselines are added: \emph{ONI-phase climatology}, the quantiles of SPI in training months with the same ONI phase (warm, neutral or cold) around the target calendar month, and \emph{ONI regression}, a pooled linear regression of SPI at $t+h$ on SPI at $t$, ONI at $t-1$ and their seasonal interactions, with training-residual quantiles.
+The tree models and ONI baselines are fitted once per window on all months whose target precedes the window, from the start of the series (1941 for SPI-only runs, 1950 with ONI; about 15{,}000 pooled rows per horizon for 2015--16), with seed 42 as the only random seed. The foundation models run deterministically: Chronos-2 and Timestral with default settings, and TimesFM~2.5 with input normalisation, flip invariance, the continuous quantile head and quantile-crossing correction; interior gaps in the 240-month context are linearly interpolated.
+Every foundation and tree model is run twice, with SPI only and with SPI plus ONI at lags 1 to 3. Chronos-2 and Timestral take ONI as a native past-only covariate. TimesFM~2.5 has no such mode, so the last known ONI is carried forward over the horizon, and the ``with ONI'' comparison is not the same treatment for all models.
 
 \subsection{Evaluation Measures}
-Let $o$ be the observed SPI-3 and $q_\tau$ the forecast quantile at level $\tau$. The measures are the mean absolute error (MAE)
-of the median, and the continuous ranked probability score (CRPS), approximated from the nine quantiles \cite{gneiting2007} as twice the mean
-pinball loss,
+Let $o$ be the observed SPI-3 and $q_\tau$ the forecast quantile at level $\tau$. The continuous ranked probability score (CRPS) is approximated from the nine quantiles as twice the mean pinball loss \cite{gneiting2007,gneitingranjan2011},
 \begin{equation}
-\text{CRPS} \approx \frac{2}{9}\sum_{\tau}\max\!\big(\tau(o-q_\tau),\,(\tau-1)(o-q_\tau)\big).
+\text{CRPS} \approx \frac{2}{9}\sum_{\tau}\max\!\big(\tau(o-q_\tau),\,(\tau-1)(o-q_\tau)\big),
 \label{eq:crps}
 \end{equation}
-In words, CRPS rewards forecasts that are both accurate and honest about their uncertainty. With only the quantiles 0.1 to 0.9, the tails are
-ignored, so CRPS is slightly overstated for well-calibrated forecasts, and it is used only to compare models. Skill relative to
-climatology is
+and skill relative to climatology is
 \begin{equation}
-\text{Skill} = 1 - \frac{S_{\text{model}}}{S_{\text{climatology}}},
+\text{Skill} = 1 - \frac{\text{CRPS}_{\text{model}}}{\text{CRPS}_{\text{climatology}}}.
 \label{eq:skill}
 \end{equation}
-where $S$ is MAE or CRPS. Positive skill means better than climatology.
+Skill is 0 for no gain, positive when the model beats climatology, and $+0.3$ means about 30\% less error. CRPS is strictly proper, so a model cannot gain by reporting a distribution other than the one it believes \cite{gneiting2007}. Because only nine levels are used, the tails are ignored and CRPS is used only to compare models.
+The mean absolute error of the median \cite{gneiting2011} follows the same order and is in the result files.
 
-For drought detection, the probability $P(\text{SPI}\le -1)$ is read from the forecast quantiles by interpolation, clipped to the
-range 0.05 to 0.95. An alarm is raised when it is at least 0.5, a threshold fixed before scoring. The hit rate is the share of
-observed droughts that had an alarm, the false alarm rate is the share of non-droughts that had an alarm, and the Peirce
-(Hanssen--Kuipers) score is
-\begin{equation}
-\text{Peirce} = \text{hit rate} - \text{false alarm rate}.
-\label{eq:peirce}
-\end{equation}
-Climatology never reaches the alarm threshold, so detection numbers are informative only for the other models.
+For detection, $P(\text{SPI}\le -1)$ is read from the quantiles by interpolation and clipped to 0.05--0.95. An alarm is raised when it is at least 0.5, a threshold fixed before scoring. In the cost--loss model \cite{richardson2000} this suits a user whose protection costs half the loss it avoids. No cost--loss ratio for Philippine rice was found, so 0.5 is a neutral default.
+The hit rate is the share of droughts with an alarm, the false alarm rate is the share of non-droughts with an alarm, and Peirce = hit rate $-$ false alarm rate \cite{jolliffe2012,wilks2019}. A smoke alarm that rings every day has a hit rate of 1 but is useless, so the Peirce score is preferred to the share correct.
+Because the alarm threshold is arbitrary, the ROC AUC (the chance that a drought case gets a higher probability than a non-drought case; 0.5 is guessing), the Brier skill score (BSS, relative to climatology) and reliability curves are also reported \cite{wilks2019}.
+Climatology never reaches the alarm threshold, so detection rates are informative only for the other models.
 
-\textbf{Discrimination.} The ROC AUC (area under the relative operating characteristic curve) of $P(\text{SPI}\le -1)$ is the probability that a randomly chosen drought case receives a higher forecast probability than a randomly chosen non-drought case, with ties counted as one half. It is computed from the ranks of the probabilities (the Mann--Whitney form), so it needs no alarm threshold. An AUC of 0.5 means no discrimination and 1 means perfect discrimination. Because the probability is clipped to 0.05 and 0.95, confident forecasts tie at the ends, so the AUC measures ranking with coarse probabilities. The AUC of climatology is reported for reference; it is not exactly 0.5 because its probabilities vary slightly by region and calendar month.
+Intervals are 95\% percentile intervals from a circular block bootstrap over forecast origin months (blocks of 3, 5000 resamples, fixed seed). All regions of an origin are resampled together because they are strongly correlated, and model and climatology are resampled together, so skill intervals are paired. With 11 origins per window the intervals describe sampling noise inside the window, not transfer to other events, and no adjustment is made for multiple comparisons. Events are pooled by resampling origins within each window and rebuilding skill from summed scores, so drier windows carry more weight. The effect of ONI is the skill with ONI minus the skill without it on the same origins.
 
-\textbf{Calibration.} The Brier score of $P(\text{SPI}\le -1)$ is the mean squared difference from the 0/1 outcome, and the Brier skill score (BSS)
-is one minus the Brier score over that of climatology. Reliability curves compare the forecast probability, in bins, with the observed
-frequency. Interval coverage is the share of observations between the 0.1 and 0.9 quantiles (nominal 0.80). These are diagnostics computed after
-scoring; nothing was tuned on them.
+\section{Data, Exploratory Analysis and Design}
+Fig.~\ref{fig:method} summarises the methodology. The subsections below describe the data, the exploratory analysis of the data and the experimental design.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_method_lucid.png}
+\caption{Overview of the study. Data are collected (1), prepared into a monthly drought index (SPI-3), ONI and a rainfed rice share (2), and forecast 1 to 3 months ahead by seven methods, with and without ONI (3). The forecasts are tested on past events using only information available at each origin, and a live forecast is frozen and timestamped (4). Results are skill and drought detection, and the exposure of rainfed rice (5). Panel A shows how daily rainfall becomes SPI-3. The leakage controls are listed in Section~\ref{sec:design}. Source: Lucidchart diagram by the author.}
+\label{fig:method}
+\end{figure*}
 
-\textbf{Confidence intervals.} Intervals are 95\% percentile intervals from a circular block bootstrap over forecast origin months (blocks of 3 months, 5000 resamples, fixed seed). All regions of an origin are resampled together because they are strongly correlated, and the model and climatology are resampled together, so the intervals for skill are paired. The AUC, which cannot be summed over origins, is recomputed from all cases of each resample, on the same resampled origins; its difference from the AUC of climatology is paired in the same way. With 11 origins per window, the intervals describe sampling noise inside the window and not how the results would carry over to other events. No adjustment is made for the many comparisons.
+\subsection{Data}
+\textbf{Acquisition.} All three sources are public and were downloaded in late November 2026 with the scripts in the repository (\code{src/download\_*.py}). The Open-Meteo API (no key, non-commercial use) is queried per point in 10-year chunks with pauses to respect rate limits. Raw files are never edited, and a manifest records source, model, dates, row counts and SHA-256 hashes. ONI is one text file from NOAA CPC. PSA tables are selected on OpenStat with only irrigated and rainfed palay and quarterly values, because of the portal's 100{,}000-cell limit.
 
-\textbf{Pooling and the effect of ONI.} The two El Ni\~no windows are pooled by resampling origins within each window and rebuilding skill from the summed scores, so
-pooled skill is one minus total CRPS over total climatology CRPS. The drier 1997--98 window, where climatology errors are larger, therefore carries more weight, and the per-event numbers are always shown beside the pooled ones.
-The effect of ONI for a model is the skill with ONI minus the skill without it, resampled on the same origins. Pooling two events does not make the interval a statement about other events.
+Daily rainfall and mean temperature come from the ERA5 reanalysis \cite{hersbach2020,era5data} through the Open-Meteo Historical Weather API \cite{openmeteo}, for 1 January 1940 to 22 November 2026, using one model for the whole series so that 1940 and 2026 are comparable. Generated using Copernicus Climate Change Service information.
+Each of the 17 long-standing regions is represented by 1 to 3 sample points (43 in all, approximate city coordinates), and the regional monthly series is the mean of its points. A month is kept only if at least 90\% of days are present at every point.
+The Negros Island Region (2024) is not used: Bacolod stays in Region VI and Dumaguete in Region VII. One point file (BARMM point 2) was downloaded by a collaborator. It was checked for format and continuity and matched a direct API download exactly in all 63{,}476 values.
+ONI comes from NOAA CPC \cite{oni}, with each 3-month value assigned to its centre month. It uses sea-surface temperature through month $m+1$, so only ONI up to $t-1$ is allowed at origin $t$.
+Palay production by ecosystem, quarter and province (irrigated and rainfed) comes from the PSA OpenStat table 2E4EVCP0 \cite{psa}, and area harvested from the companion table; provinces are summed to the 17 regions. NCR has no palay rows. The rainfed share is rainfed divided by total production, averaged over 2021--2025 (the latest year is preliminary). Yield is production divided by area harvested over provinces reporting both.
+The Sulu and Cotabato/Maguindanao boundary changes are not yet handled, so the rainfed shares of BARMM, R09 and R12 may be off.
 
-\section{Data and Implementation}
+\subsection{Exploratory Data Analysis}\label{sec:eda}
+An exploratory data analysis (EDA) was done before any model was run (\code{src/eda.py}); the numbers below come from \code{results/eda}.
 
-\subsection{Rainfall and Temperature}
-Daily precipitation and mean temperature come from the ERA5 reanalysis \cite{hersbach2020} through the Open-Meteo Historical
-Weather API \cite{openmeteo}, which is free for non-commercial use; the ERA5 data set itself is cited as \cite{era5data}. One model (ERA5) is used for the whole series, so that 1940 and
-2026 are comparable. The series runs from 1 January 1940 to 22 November 2026 (all 43 point files end on that day). Generated using
-Copernicus Climate Change Service information; the author is responsible for any use of it.
+\textbf{Quality.} The regional table has 17 regions $\times$ 1{,}043 months with no gaps or duplicate dates. The only missing daily values are one per file on 1 January 1940. The incomplete November 2026 is dropped, so the last month used is October 2026. Monthly rainfall is right-skewed, which suits the gamma fit, and mean annual rainfall runs from about 1{,}500 mm (NCR) to 3{,}060 mm (BARMM). Outlier months (135 of 17{,}731) are mostly dry-season months of NCR and Central Luzon with a very small spread, and were kept.
+Inside its own reference period, SPI-3 has mean 0.00 and standard deviation 1.00, and 16.7\% to 17.0\% of months are $\le -1$ against 15.9\% nominal, so the index behaves as intended.
 
-Each of the 17 regions is represented by 1 to 3 sample points, 43 in all (Table~\ref{tab:regions}). The regional monthly
-series is the mean of its points' monthly totals. A month is kept only if at least 90\% of its days are present at every point.
-The 17 long-standing regions are used so that the series is consistent back to 1940. The Negros Island Region, re-created in 2024, is
-not used: Bacolod stays in Region VI and Dumaguete in Region VII.
+\textbf{Events.} Table~\ref{tab:eda} and Fig.~\ref{fig:eda}(a) compare the windows. 1997--98 was the most widespread drought: all 17 regions, 57\% of region-months $\le -1$ and median rainfall 31\% below the reference. 2009--10 (24\%), 2018--19 (24\%), 2015--16 (17\%) and 2023--24 (15\%) were milder, and the neutral window had drought in 2\%. 2015--16 had two stages: Luzon and Visayas minima in August to December 2015 and Mindanao minima in March 2016 (SOCCSKSARGEN reached $-2.53$).
+ONI peaked higher in 2015 (2.59) than in 1997 (2.37), but the local response was weaker, so peak ONI alone does not predict local severity. All windows were 0.4 to 0.8\,$^\circ$C warmer than their references, which SPI ignores. The 1982--83 event was not run: several Mindanao regions reach the SPI floor of $-4.75$ in April 1983 (26 of 221 region-months $\le -3$), which are not credible as measured values.
 
-One of the 43 point files (BARMM point 2, at 8.00$^\circ$N, 124.29$^\circ$E) was downloaded by a collaborator from the same API, because the free-tier request limit had been reached on the author's connection. It was checked for format, daily continuity and consistency with neighbouring points, and it was then compared value by value with a direct download from the API: in all 18 decade-by-variable blocks (63{,}476 values) the maximum absolute difference was 0.0.
+\input{tab_eda}
 
-\input{tab_regions}
+\textbf{ERA5 before 1979.} Annual rainfall in the 1960s was 27\% below 1979--2008 in the eight northern and central regions and 12\% below in the nine in Visayas and Mindanao (Fig.~\ref{fig:eda}(b)). The difference between 1950--78 and 1979--2008 is significant (Welch $p<0.05$) in 8 regions, all in Luzon, MIMAROPA and Bicol (+10\% to +18\%), and in none of the 9 southern regions.
+This is consistent with the weaker ERA5 rainfall before the satellite era and is not read as a climate signal. No gauge check was made. The 1997--98 reference (1967--1996) contains 1967--78, so SPI in northern regions in that event is less trustworthy.
 
-\subsection{ENSO Index}
-The Oceanic Ni\~no Index (ONI) is taken from NOAA CPC \cite{oni} from 1950 onward. It is a 3-month running mean, so each seasonal value is
-assigned to its centre month. The ONI for month $m$ uses sea-surface temperature through month $m+1$, so only ONI up to $t-1$ is
-allowed at forecast origin $t$.
+\textbf{ONI and rainfall.} SPI-3 and ONI three months earlier are negatively correlated in every region (descriptively, with one full-series SPI), but the relation depends on the season (Fig.~\ref{fig:eda}(c)): the mean correlation is $-0.65$ for SPI-3 in January to May ($-0.78$ in April) and only $-0.14$ for July to September. Over 1950--2026, at the best lag, the relation is strongest in Mindanao (BARMM $-0.61$, Northern Mindanao $-0.57$, SOCCSKSARGEN $-0.56$, lag 0 to 1) and weakest in northern Luzon (Ilocos and Central Luzon $-0.28$, lag 4 to 5).
 
-\subsection{Rice Exposure Data}
-Palay (rice) production by ecosystem, quarter and province comes from the PSA OpenStat table 2E4EVCP0 \cite{psa}, with irrigated and
-rainfed palay only, 1987--2026. Area harvested comes from the companion table 0022E4EAHC0 \cite{psa}, with the same layout. Provinces are summed to the 17 regions, and the sums match the PSA regional rows for 2005, 2010,
-2015 and 2020. NCR has no palay rows, so it has no exposure value. The rainfed share is rainfed production divided by irrigated plus
-rainfed production, averaged over the complete years 2021--2025. The latest PSA year is preliminary and is not used for the share. Some province
-changes are not yet handled (Sulu, Cotabato City and Maguindanao), so the rainfed shares of BARMM, Region IX and Region XII may be off.
-Yield is production divided by area harvested, summed over the provinces that report both in that quarter; it is never an average of province yields. Region-quarters with no matched area have no yield.
+\textbf{Dependence and exposure data.} SPI-3 correlates across regions with a mean of 0.56 (minimum 0.17), so the 17 regions are fewer than 17 independent samples. This is why the bootstrap resamples whole origin months. The rainfed share of palay fell in most regions (Central Luzon 20\% to 3\%) and rose in BARMM (58\% to 72\%), so recent shares are used. In PSA, the median year-on-year change in rainfed minus irrigated production was $-10.5$ and $-15.5$ percentage points in 1997 and 1998 against $-1.7$ in other years. 2015 and 2016 ($-5.4$ and $-2.7$) were within the usual range.
 
-\subsection{Experimental Design}
-\textbf{Events.} The backtests are the 2015--16 Super El Ni\~no (forecast origins 2015-07 to 2016-05), the 1997--98 Super El Ni\~no (1997-07 to 1998-05) and a neutral
-comparison window (2012-07 to 2013-05). The 1982--83 event is not run, because ERA5 rainfall is less reliable before about 1979 and the foundation models need 240 months of context.
-The 1997--98 window was added after the 2015--16 and neutral scores had been seen. No code, setting or threshold was changed for it: it used the same scripts and configuration
-as the other windows. Timestral was part of the first 11-region runs and was not added later; only its model revision was pinned afterwards, which did not change its output.
-A forecast is issued at every month $t$ of a window. It uses SPI-3 through $t$ and ONI through $t-1$ and predicts SPI-3 at $t+1$,
-$t+2$ and $t+3$. Drought was much more widespread in 1997--98 than in 2015--16: 61\% of the 187 forecasts at one month had an observed drought, against 19\%.
+\textbf{Decisions taken.} The analysis led to five choices: SPI references that move with each event; 1982--83 left out and 1997--98 read with care in the north; scores reported per event, with the base rate of drought beside every detection number; a block bootstrap over origin months; and recent rainfed shares for exposure.
 
-\textbf{Leakage controls.} (1) The SPI reference ends before the first origin of every window. (2) Inputs end at the origin month
-$t$, and targets are $t+1$ to $t+3$. (3) ONI at origin $t$ is limited to month $t-1$. (4) The machine-learning models are fitted
-once per event on rows whose target month is before the window starts, with no tuning on test windows, and the foundation-model settings are fixed in the code and configuration (see Section~II). (5) The live forecast is made from frozen code and data. These rules are enforced by
-assertions when the forecast folds are built, and by self-tests that change rainfall and ONI after the origin and check that the
-forecasts do not change.
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_eda.pdf}
+\caption{Exploratory analysis. (a) Share of the 17 regions with SPI-3 $\le -1$ by target month in each window (event-specific references). (b) ERA5 annual rainfall by decade relative to 1979--2008, averaged over the 8 northern and central regions and the 9 Visayas and Mindanao regions (the 2020s have 6 years). (c) Correlation between SPI-3 and ONI three months earlier, by calendar month of SPI-3, 1979--2026: mean and range over 17 regions.}
+\label{fig:eda}
+\end{figure*}
+
+\subsection{Experimental Design}\label{sec:design}
+\textbf{Events.} A forecast is issued at every origin month $t$ from SPI-3 through $t$ and ONI through $t-1$, and predicts SPI-3 at $t+1$, $t+2$ and $t+3$. Origins run from July of the event year to May of the next (11 origins). The backtests are five El Ni\~no windows (1997--98, 2009--10, 2015--16, a weak 2018--19 event and 2023--24), a neutral window (2012--13) and a recent window of 10 origins (October 2025 to July 2026) whose targets all fall after the October 2025 releases of Chronos-2 and TimesFM~2.5. Each cell has 187 forecasts (17 regions, 11 origins; 170 for the recent window).
+2015--16 and the neutral window were run first. 1997--98 was added after their scores were seen, and the other windows after the 1997--98 scores, to answer the limit of two events. All use the same scripts and configuration. A wrapper adds the windows in memory and writes new files, so no frozen file was edited, and scoring through it reproduces the earlier skill in all 90 shared cells exactly. 1982--83 is not run.
+The first 2015--16 scores used 11 of the 17 regions. After they were seen, the code was edited and the 17-region runs were made. Re-running the final code on the same 11 regions reproduced every forecast quantile (differences of 0 for the foundation models and at most $2\times10^{-15}$ for random forest). This shows the settings in use are those behind the first scores. It cannot show that nothing was adjusted before they were seen.
+
+\textbf{Added checks.} (i) \emph{Overlap test:} monthly rainfall is shuffled across years within each calendar month (3 seeds), which removes all persistence, and the frozen tree and persistence models are scored on it; any skill left comes from overlapping SPI windows alone. (ii) \emph{Pretraining check:} the gap between each foundation model and LightGBM in the recent window and 2023--24 is compared with earlier windows.
+
+\textbf{Leakage controls.} (L1) The SPI reference ends before the first origin of every window. (L2) Inputs end at origin $t$ and targets are $t+1$ to $t+3$. (L3) ONI at origin $t$ is limited to month $t-1$. (L4) The machine-learning models are fitted once per event on rows whose target month is before the window, with no tuning on test windows, and foundation-model settings are fixed in code and configuration. (L5) The live forecast is made from frozen code and data.
+Assertions in the fold builder and self-tests that change rainfall and ONI after the origin check that forecasts do not change.
 
 \subsection{Rainfed versus Irrigated Association}
-To check whether drought coincides with larger losses in rainfed than in irrigated palay, the year-on-year change in log production is computed for each region, quarter and ecosystem.
-The primary specification was fixed in the code before any estimate was looked at. Its outcome is the change for rainfed minus the change for irrigated palay in the same region, quarter and year,
-regressed on the SPI-3 of the calendar quarter before the harvest quarter (a proxy for the growing season, since PSA reports by harvest quarter), with region-by-quarter fixed effects.
-Differencing the two ecosystems removes shocks common to both, such as typhoons and prices, and year-on-year differencing removes slow trends. Standard errors are clustered by year, because droughts hit many regions at once, and by region; a bootstrap over years gives a second interval.
-This analysis uses a fixed 1991--2020 SPI reference. It describes the whole record and is not a forecast, so the forecast reference rule does not apply to it, and these SPI values are not used as forecast inputs.
-Alternative specifications (same-quarter SPI, year effects, a later start year, dropping 1998 and 2010, each ecosystem alone) are reported and were not used to choose the primary one.
-A secondary decomposition, specified in the code before any yield estimate was looked at, repeats the primary design with the rainfed-minus-irrigated change in log yield and in log area harvested as outcomes. Because production is area times yield, the production gap is approximately the sum of the two, so the split shows whether the rainfed shortfall in dry seasons comes through lower yield or through less area harvested.
-The result is an association and not a causal estimate.
+To check whether drought coincides with larger losses in rainfed palay, the year-on-year change in log production is computed per region, quarter and ecosystem. The outcome is the rainfed change minus the irrigated change in the same region, quarter and year, regressed on the SPI-3 of the calendar quarter before the harvest quarter, with region-by-quarter fixed effects; Differencing removes shocks common to both ecosystems, such as typhoons and prices. Standard errors are clustered by year and region, and a bootstrap over years gives a second interval.
+The primary specification, and a split into log yield and log area harvested, were fixed in the code before any estimate was seen. The SPI uses a fixed 1991--2020 reference because the analysis describes the whole record and is not a forecast. The result is an association, not a causal estimate.
 
-\subsection{Live Forecast Protocol}
-With data through October 2026, SPI-3 is forecast for November 2026 to January 2027 for every region and model, together with
-$P(\text{SPI}\le -1)$. Before any outcome is known, the code and data are frozen, SHA-256 hashes of the forecast file, the data
-files and the code version are recorded in a manifest, and a timestamped release is published. The frozen release is
-\code{live-forecast-2026-10} in the project repository (code at commit \code{f22089b}); the SHA-256 of the forecast file is \code{46d6055e\ldots 2c62327}.
-The release is not yet archived on Zenodo, so it has no DOI. The forecasts are scored later, as ERA5 months become available (about mid-2027), and the frozen file is never
-modified. The 1997--98 backtest, the calibration analysis and the rice association were run after the freeze, with no change to the frozen code or files.
-
-\subsection{Exposure Layer}
-Exposure is the forecast drought probability multiplied by the rainfed share of palay production, per region. It ranks the regions
-where a drought forecast matters most for rainfed rice. It is an association with the water source, not a yield prediction and
-not a causal claim.
+\subsection{Live Forecast and Exposure}
+With data through October 2026, SPI-3 and $P(\text{SPI}\le-1)$ are forecast for November 2026 to January 2027. Before any outcome is known, code and data are frozen, SHA-256 hashes of the forecast file, data files and code version are recorded in a manifest, and a timestamped release (\code{live-forecast-2026-10}, code at commit \code{f22089b}, forecast file SHA-256 \code{46d6055e\ldots 2c62327}) is published. There is no Zenodo DOI yet. Scoring comes after mid-2027, and the frozen file is never modified. The later backtests, calibration analysis and rice association were run after the freeze; of the 64 hashes in the manifest, 63 still match, and the one exception, \code{src/score.py}, was edited to add the ROC AUC (it produces no forecast).
+\emph{Exposure} is the headline $P$ times the rainfed share of palay production per region, where $P$ is the mean over November to January and over LightGBM, Chronos-2 and TimesFM without ONI (\code{src/exposure.py}). It ranks where a drought forecast matters most for rainfed rice; it is not a yield prediction.
 
 \section{Results and Discussion}
-Each result cell has 187 forecasts (17 regions with 11 origins each). The regions are correlated, so the effective sample is smaller; the confidence intervals therefore resample whole origin months (Section~II-C).
-
 \subsection{Skill at 1 to 3 Months}
-Table~\ref{tab:skill} and Fig.~\ref{fig:skill} give the CRPS skill relative to climatology for the three windows, and Table~\ref{tab:pooled} pools the two El Ni\~no events. Positive values mean the model beat the
-``assume a normal year'' forecast.
+Table~\ref{tab:skill} gives the CRPS skill relative to climatology, pooled over the five El Ni\~no windows and, at three months, in each window.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.8\textwidth]{figures/fig_skill_horizon.pdf}
-\caption{CRPS skill relative to climatology by horizon. Rows: 2015--16 El Ni\~no, 1997--98 El Ni\~no, neutral period. Left: SPI only; right:
-SPI plus ONI. The black line at 0 is climatology. Higher is better. Persistence has no ONI version.}
-\label{fig:skill}
-\end{figure*}
+\input{tab_skill_c}
 
-\input{tab_skill}
+\textbf{One month.} Persistence and the foundation and tree models beat climatology in every window (pooled 0.37 to 0.44). Most of this skill is built into the index: on rainfall shuffled across years, which removes all persistence, LightGBM still scored 0.30, close to its real skill in the neutral year (0.31). Real persistence adds only about 0.1 in 2015--16 and 0.25 in 1997--98 above that level.
 
-\input{tab_pooled}
+\textbf{Two months.} Pooled skill was 0.13 to 0.18 without ONI, close to the shuffled-rainfall level of about 0.10.
 
-\textbf{One month.} Every model beat climatology at one month in both events, and all 95\% intervals lie above zero. Without ONI the skill ranged from 0.28 (Chronos-2) to 0.39 (LightGBM; interval 0.28 to 0.48) in 2015--16,
-against 0.25 for persistence, and from 0.50 to 0.55 in 1997--98, against 0.55 for persistence. In 1997--98 persistence matched the best models at all three horizons (0.55, 0.35 and 0.18, against LightGBM at 0.55, 0.32 and 0.15), which is
-what is expected when drought is widespread and lasts: 115, 113 and 120 of 187 forecasts (60\% to 64\%) at the three horizons had an observed drought, against 36, 32 and 30 (16\% to 19\%) in 2015--16.
+\textbf{Three months.} Pooled skill without ONI was $-0.07$ to 0.02, with every interval including zero. The models beat climatology only in 1997--98 and, for the tree models, in the weak 2018--19 event. Leaving out any one event leaves the pooled skill at most 0.06. No model without ONI beat climatology at three months.
 
-\textbf{Two months.} In 2015--16 skill was small, 0.04 to 0.13 without ONI and $-0.12$ for persistence, and every interval includes zero (for example LightGBM, $-0.08$ to 0.29). In 1997--98 it was 0.28 to 0.32, with intervals above zero for all models except Chronos-2
-($-0.02$ to 0.47). Pooled, the skill was 0.19 to 0.25 for the five models, and the intervals exclude zero except for Chronos-2 ($-0.01$ to 0.34); the pooled value is dominated by 1997--98.
+\textbf{Foundation models and machine learning.} Without ONI the foundation models were slightly below LightGBM (by 0.03 to 0.07 on average), and none was better.
 
-\textbf{Three months.} No model beat climatology in 2015--16: the skill without ONI was $-0.16$ to $-0.04$ and $-0.47$ for persistence, and the intervals of Chronos-2 ($-0.32$ to 0.00), TimesFM ($-0.29$ to $-0.01$) and Timestral
-($-0.28$ to 0.00) are at or below zero. In 1997--98 the point estimates were all above zero (0.10 to 0.16), but only LightGBM (0.02 to 0.28) and random forest (0.01 to 0.30) had intervals above it. Pooled over both events, the skill without ONI was 0.01 to 0.09
-for the five models and $-0.05$ for persistence, and every interval includes zero. The two events thus disagree in sign at three months, and the pooled result is ``no model without ONI beat climatology''. The error of the median
-(MAE) follows the same order as the CRPS; it is in the result files.
-
-\textbf{Neutral period.} The neutral period shows the same shape as 2015--16: 0.23 to 0.31 at one month, 0.07 to 0.10 at two months, and $-0.03$ to 0.03 at three
-months, with the intervals including zero at two and three months. The one-month skill is therefore similar with and without El Ni\~no. A likely reason is that SPI-3 at $t+1$ shares
-two of its three months of rainfall with SPI-3 at $t$, so part of the one-month skill is built in by the index. This explanation was not
-tested separately. It means that a one-month skill of 0.3 to 0.5 should not be read as El Ni\~no-specific warning skill.
+\textbf{Pretraining check.} Model cards list training sources but no dates for weather data. If memorised test periods had helped the foundation models, their gap to LightGBM should be smaller in old windows than in new ones. It was not: at one month it was $-0.03$ to $-0.07$ before 2023 and $-0.01$ to $-0.05$ in the recent window, and at three months $-0.04$ to $-0.07$ against $-0.09$ to $-0.16$. This shows no pretraining advantage, but cannot prove the periods were unseen.
 
 \subsection{Effect of ONI}
-Table~\ref{tab:oni} gives the effect of ONI on CRPS skill at two and three months. The answer depends on the event and on the model family.
+\input{tab_oni_c}
+Table~\ref{tab:oni} shows that the answer depends on the model family.
 
-\input{tab_oni}
+\textbf{Trained models.} The effect of ONI on LightGBM and random forest changed sign with the event: strongly negative in 2015--16 and 2023--24, positive in the other three. The pooled effect is indistinguishable from zero, and ONI helped in only 9 of 17 regions.
 
-\textbf{Trained models.} In 2015--16, adding ONI made LightGBM and random forest much worse at longer leads: at three months LightGBM fell by 0.73 (interval $-1.04$ to $-0.40$) and random forest by 0.78 ($-1.12$ to $-0.42$), and at two months by 0.42 and 0.45, with intervals
-below zero. In 1997--98 the same runs improved: at three months LightGBM gained 0.32 ($-0.04$ to $+0.56$) and random forest 0.28 ($-0.08$ to $+0.51$). The pooled effect is $-0.04$ ($-0.34$ to $+0.19$) and $-0.08$ ($-0.38$ to $+0.14$) at three months, indistinguishable from zero. The earlier single-event finding that ONI hurts the trained models therefore does not hold across events. It is an
-outcome that flips sign with the event, which is a different and less comfortable statement.
+\textbf{Foundation models.} ONI helped in 14 of 15 event--model pairs, and the pooled effect at three months was positive for all three (+0.12 to +0.17, intervals above zero; 15 to 16 of 17 regions). With ONI, the pooled three-month skill was above zero for TimesFM (+0.14) and Timestral (+0.11) but not for Chronos-2 (+0.05).
 
-\textbf{Foundation models.} The foundation models were hardly affected in 2015--16 (three-month changes of $-0.01$, 0.00 and $+0.08$ for Chronos-2, TimesFM and Timestral) and gained in 1997--98 (+0.17, +0.33 and +0.20, intervals above zero).
-Pooled, the effect at three months was positive: $+0.22$ for TimesFM (0.07 to 0.33), $+0.16$ for Timestral (0.10 to 0.21) and $+0.11$ for Chronos-2 (0.02 to 0.19), and at two months $+0.15$, $+0.11$ and $+0.06$ (the last with an interval that includes zero).
-At three months ONI helped in 14 of 17 regions for TimesFM, 12 for Timestral and 11 for Chronos-2, against 9 for LightGBM and 8 for random forest (pooled regional skill). Pooled with ONI, TimesFM and Timestral were the only models with a three-month skill above climatology
-and an interval above zero ($0.24$ and $0.21$), but this rests on 1997--98, since in 2015--16 their skill with ONI was still negative ($-0.14$ and $-0.06$). As noted in Section~II, TimesFM receives ONI in a different way (carried forward over the horizon) from Chronos-2 and Timestral, so the
-comparison between foundation models is not like for like. It is notable that TimesFM gained the most even though its use of ONI is the least native.
+\textbf{Simple ONI baselines.} The ONI regression reached a pooled three-month skill of +0.12 (interval includes zero) and 0.23 at two months, against 0.21 to 0.28 for the ONI-fed foundation models; ONI-phase climatology reached +0.09. ONI therefore adds information that SPI history lacks, and the foundation models use it about as well as a linear regression. Their advantage over it is not shown.
 
-\textbf{Why the sign flips.} The next section shows that the ONI-based trained models forecast about the same drought probability in both events. When drought is widespread, as in 1997--98, a forecast that shifts everything dry is rewarded; when it is patchy, as in 2015--16, the same shift
-is penalised. One possible reason is that the trained models learn a single relation between ONI and SPI for all regions, although El Ni\~no changes rainfall differently by region and season. This was not tested.
+\textbf{Why the sign flips.} The tree models' mean drought probability rose with event strength (0.54 to 0.67 in 1997--98, 2015--16 and 2023--24, and 0.12 to 0.25 in the weaker windows), while drought covered 16\% to 64\% of cases. They gain when a strong event brings widespread drought (1997--98) and lose when it does not (2015--16, 2023--24). A possible further reason, which the EDA supports but this paper did not test, is that one ONI relation is applied to all regions although it ranged from $-0.28$ to $-0.61$ across regions and nearly vanished for July to September targets.
 
-\subsection{Calibration and Over-Warning}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_reliability.pdf}
-\caption{Reliability of $P(\text{SPI}\le -1)$, both El Ni\~no events pooled. Solid: SPI only; dashed: SPI plus ONI. Points are bins with at least 10 forecasts. The dashed grey line is perfect reliability.}
-\label{fig:rel}
-\end{figure}
+\subsection{Calibration and Drought Detection}
+\input{tab_disc_c}
+Table~\ref{tab:disc} shows what the three-month forecasts could rank and how well their probabilities fit. LightGBM and random forest with ONI were badly calibrated when a strong event did not bring widespread drought: their Brier skill was $-1.90$ and $-2.05$ in 2015--16 and about $-1$ in 2023--24, against $+0.47$ and $+0.43$ in 1997--98. The foundation models with ONI were milder.
+Without ONI, all five models ranked drought below chance at three months in 1997--98, 2009--10 and 2023--24 (AUC 0.32 to 0.48), and above chance only in the recent window (0.60 to 0.64). With ONI the AUC was 0.28 to 0.72. At one month every model ranked well (AUC 0.74 to 0.92, against at most 0.53 for climatology).
 
-\input{tab_calib}
-
-At three months, LightGBM and random forest with ONI forecast a mean drought probability of 0.67 and 0.68 in 2015--16 and 0.63 and 0.60 in 1997--98 (Table~\ref{tab:calib}), while drought occurred in 16\% and 64\% of cases.
-The Brier skill of these runs was $-1.90$ and $-2.05$ in 2015--16 and $+0.47$ and $+0.43$ in 1997--98, and the median of the forecast was too dry by about 1.2 SPI units in 2015--16 and close to unbiased in 1997--98.
-The foundation models with ONI were milder: mean probability 0.25 to 0.36 in 2015--16 and 0.32 to 0.50 in 1997--98, with Brier skill of $-0.39$ to $-0.27$ and $+0.22$ to $+0.45$.
-Their forecasts without ONI were too wet in 1997--98 (the median above the observation by 0.78 to 0.91 SPI units for the five models, and 1.31 for climatology), so drought was under-forecast there; the 80\% interval covered only 45\% to 55\% of observations at three months in 1997--98, and 68\% to 78\% in 2015--16.
-Climatology, using the 1967--1996 reference, covered 44\% in 1997--98, so that reference is not representative of that event.
-
-The reliability curves (Fig.~\ref{fig:rel}) show the pattern. At one month the SPI-only curves lie close to or slightly above the diagonal, so those forecasts are slightly under-confident about drought, and the LightGBM-with-ONI curve lies well below it,
-so that run over-warns. At three months, the curves are not monotone for any model: higher forecast probability did not reliably mean higher observed frequency, so there is little real discrimination at this lead (the ROC AUC in Table~\ref{tab:auc} agrees).
-The ONI gain at long leads is therefore mostly a level shift that happens to match the event, and the detection scores in the next section agree.
-
-\subsection{Drought Detection}
-Table~\ref{tab:detect} gives hit and false alarm rates for both events. In 2015--16 at one month, the SPI-only models caught 42\% to 67\% of the
-36 observed droughts, with false alarm rates of 4\% to 5\%. Persistence (Peirce 0.62) and Timestral (0.61) scored highest among the SPI-only
-models, followed by LightGBM (0.45), Chronos-2 (0.43), and random forest and TimesFM (0.36 each).
-Models with ONI raised more alarms: the Peirce score reached 0.63 to 0.70 for random forest, LightGBM, TimesFM and Timestral. At two months, the SPI-only models other than persistence almost never raised an alarm for the 32 observed droughts (hit rate 0.06 to 0.16).
-Persistence (hit rate 0.47, Peirce 0.30) and the ONI runs of TimesFM (hit rate 0.47, false alarm rate 0.12, Peirce 0.35) and Timestral (0.56, 0.16, 0.40) were exceptions, and the two trained models with ONI did so with false alarm rates of about 0.5. At three months in 2015--16, the SPI-only models other than persistence had hit rates of at most 0.03, and the
-trained models with ONI raised alarms almost always (hit rate 0.90, false alarm rates 0.74 and 0.80).
-
-In 1997--98 more droughts were caught, and alarms were more often right. At one month the SPI-only hit rates were 0.64 to 0.70 with false alarm rates of 0.12 to 0.15, and persistence reached 0.83 with 0.26. At three months, with 120 droughts, the SPI-only models almost never raised an alarm (hit rate 0.02 to 0.11, Peirce $-0.23$ to $-0.01$), and persistence had hit rate 0.53 and false alarm rate 0.76.
-With ONI, LightGBM and random forest had hit rates of 0.78 and 0.75 and false alarm rates of 0.67 and 0.64, a Peirce score of only 0.10 and 0.11, even though their CRPS skill was 0.47 and 0.45. This confirms that the three-month gain with ONI comes largely from the level shift and not from separating dry from wet region-months.
-Climatology never reaches the alarm threshold, so it has no entry in the table. With the number of droughts given in the table note, these rates have wide uncertainty.
-
-\input{tab_detect}
-
-Table~\ref{tab:auc} gives the ROC AUC, which does not depend on the alarm threshold. At one month every model ranked drought cases well above non-drought cases (AUC 0.85 to 0.92 in both events, every interval above 0.5), against 0.43 and 0.51 for climatology.
-At two months the AUC was 0.55 to 0.82 in 2015--16 and 0.65 to 0.79 in 1997--98. This is better than the hit rates suggest: in 2015--16 the SPI-only models had AUC 0.70 to 0.76 but hit rates of only 0.06 to 0.16, so their probabilities ranked the cases usefully but rarely reached the alarm threshold of 0.5.
-At three months no model had an AUC clearly above that of climatology in either event (every paired interval of the difference includes zero), and Chronos-2 with ONI was clearly below it in 2015--16 (AUC 0.28). Timestral with ONI in 2015--16 was the only run whose interval lay entirely above 0.5 (0.70 [0.60, 0.76]).
-The trained models with ONI had AUC 0.59 to 0.66 at three months in both events, only modest discrimination, which agrees with their low Peirce scores: ONI raised their probabilities for nearly all region-months more than it separated dry from wet ones.
-
-\input{tab_auc}
+For detection, the SPI-only models caught 12\% to 70\% of droughts at one month with false alarm rates of 2\% to 15\% (Peirce 0.03 to 0.61), but at three months almost never raised an alarm (hit rate at most 0.11). With ONI the tree models raised alarms in most region-months in strong events (hit rate up to 0.90, false alarm rate up to 0.80) with a Peirce score of at most 0.16. The three-month gain with ONI thus comes from a level shift, not from separating dry from wet region-months.
 
 \subsection{Differences Between Regions}
-Fig.~\ref{fig:region} shows the CRPS skill by region for both El Ni\~no events.
-
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.85\textwidth]{figures/fig_region_heatmap.pdf}
-\caption{CRPS skill relative to climatology by region and model, SPI only. Top row: 2015--16; bottom row: 1997--98. Each cell has 11 forecast origins. Blue is better than
-climatology; red is worse.}
+\includegraphics[width=0.9\textwidth]{figures/fig_region_compact.pdf}
+\caption{Regional skill. CRPS skill relative to climatology, averaged over the five SPI-only models, by region and window at (a) one month and (b) three months (11 origins per cell; blue is better than climatology), and (c) the rainfed share of palay production (2021--2025; NCR has no palay data).}
 \label{fig:region}
 \end{figure*}
-
-The regional pattern does not carry over from one event to the other. Averaging the five non-baseline models without ONI, the Spearman correlation between the regional skill of the two events was $-0.01$ at one month, $-0.44$ at two months and 0.08 at three months (17 regions).
-At one month, 16 regions beat climatology in 2015--16 and all 17 in 1997--98; at two months 14 and 17; at three months only 2 and all 17. Averaged over both events, the highest one-month skill was in Caraga (R13), SOCCSKSARGEN (R12) and Davao (R11), and the lowest in Ilocos (R01) and Cagayan Valley (R02); at two months
-the highest was in Bicol (R05), Davao (R11) and Western Visayas (R06), and the lowest in Central Luzon (R03) and CALABARZON (R4A). Bicol and Davao were in the top two in 2015--16 at one and two months, but in 1997--98 they were in the lower part of the ranking at one month (13th and 12th of 17; 0.46 and 0.48 against a range of 0.37 to 0.68), so even these are not stable.
-At three months, only 2 regions beat climatology in 2015--16 (average of the five models) and all 17 did in 1997--98, so which regions are ``usable'' at that lead depends on the event. Regional differences are the policy result, so this instability matters: a region-specific warning cannot be built from these two events.
-
-\subsection{Foundation Models Compared with Machine Learning}
-Without ONI, the foundation models were somewhat below the two trained models in 2015--16 at one month (0.28 to 0.36 against 0.38 to 0.39) and at two months
-(0.04 to 0.10 against 0.12 to 0.13), and at three months none beats climatology (skill of $-0.16$ to $-0.13$ for the foundation models against $-0.04$ and $-0.05$ for the trained models). The two trained
-models were nearly identical to each other. The foundation models needed no training on local data, while the trained models were
-fitted on the earlier years. In paired comparisons with LightGBM in 2015--16, TimesFM could not be distinguished from it at any horizon (the 95\% intervals of the difference in skill include zero, at three months only just), and Timestral could not either except at one month ($-0.03$, interval $-0.05$ to $-0.01$), whereas Chronos-2 was
-behind it at all three horizons (differences of $-0.11$, $-0.09$ and $-0.12$, with intervals that exclude zero). In 1997--98 none of the paired differences with LightGBM excluded zero (TimesFM at one month, $-0.02$ with an interval from $-0.06$ to 0.00, only just). With two events, the results support ``comparable'' for TimesFM and Timestral and
-``somewhat behind in one of two events'' for Chronos-2, and not ``better'' for any foundation model without ONI. With ONI, the pooled point estimates of TimesFM and Timestral at two and three months are above those of the trained models, but no paired test of that difference was made and the intervals overlap.
+The regional pattern does not carry over from one event to the next (Fig.~\ref{fig:region}). Across the five El Ni\~no windows, the mean pairwise Spearman correlation between regional skill maps was $-0.08$, $-0.07$ and 0.02 at one, two and three months. At three months the number of regions beating climatology was 17 in 1997--98, 8 in 2018--19, 6 in 2023--24, 2 in 2015--16 and none in 2009--10.
+The EDA offers a reason: in 2015--16 Luzon and Visayas were dry in 2015 and Mindanao in 2016, whereas 1997--98 was dry nearly everywhere at once. Regional differences are the policy result, so this instability matters: a region-specific warning cannot be built from these events.
 
 \subsection{Rainfed versus Irrigated Palay}
-\input{tab_psa}
-\input{tab_psa_decomp}
-
-Table~\ref{tab:psa} gives the association. In the primary specification, the coefficient is 0.155 (standard error 0.035 clustered by year, 0.022 by region; bootstrap interval 0.09 to 0.23): when the previous quarter's SPI-3 is one unit lower, rainfed production falls about 0.15 log points more than irrigated production in the same region and quarter.
-The estimate of the rainfed-minus-irrigated gap is stable across the alternatives, from 0.09 (same-quarter SPI) to 0.16. Dropping 1998 and 2010, the two El Ni\~no aftermath years with the largest falls in rainfed production among the five examined, still gives 0.126, and dropping each year in turn gives 0.127 to 0.164. Irrigated production also responds (0.044), so the finding is that rainfed responds more and not that irrigated is unaffected.
-In region-quarters with a previous-quarter SPI-3 at or below $-1$, the mean year-on-year change in log production was $-0.42$ for rainfed (372 cases) and $-0.08$ for irrigated (386), against $+0.09$ and $+0.05$ in the others.
-\textbf{Yield and area.} Table~\ref{tab:psa_decomp} splits the production gap on the same sample. The coefficient for the yield gap is 0.024 (bootstrap interval 0.01 to 0.04) and for the area harvested gap 0.130 (0.08 to 0.19), against 0.155 for production: about 84\% of the extra rainfed loss when the previous quarter is dry comes through area harvested, and about 15\% through yield. The yield gap stays positive with same-quarter SPI-3 (0.025), with year effects (0.017) and without 1998 (0.020).
-By ecosystem, rainfed yield responds (0.030, interval 0.01 to 0.05) and irrigated yield hardly does (0.006, interval $-0.003$ to 0.015), while area harvested falls in both but much more for rainfed (0.167 against 0.038). In region-quarters with a previous-quarter SPI-3 at or below $-1$, the mean year-on-year change in log area harvested was $-0.36$ for rainfed and $-0.07$ for irrigated, and in log yield $-0.06$ and $-0.01$, against $+0.06$ and $+0.04$ for area and $+0.03$ and $+0.01$ for yield in the others.
-The area result should not be read as unplanted fields only: PSA's area harvested falls when planting is delayed or skipped and also when a crop fails and is not harvested, and the data cannot tell these apart. Yield is measured over the area that was harvested, so it leaves out abandoned fields and may understate crop water stress.
-This is consistent with the exposure logic in Section~III. It is an association: the SPI comes from ERA5 at 1 to 3 points per region, the means are unweighted over region-quarters of very different size, and other drought-related and unrelated shocks are not controlled beyond the fixed effects.
-Production, area and yield come from the same PSA survey system, so the decomposition is not an independent confirmation; a source outside PSA, such as satellite vegetation indices or crop-insurance data, has not been checked, and the policy use below depends on that.
+\input{tab_psa_c}
+Table~\ref{tab:psa} gives the association. When the previous quarter's SPI-3 is one unit lower, rainfed production falls about 0.155 log points more than irrigated production in the same region and quarter (standard error 0.035 by year, 0.022 by region). The gap stays between 0.09 (same-quarter SPI) and 0.16 across alternatives and is 0.126 without 1998 and 2010. Irrigated production also responds (0.044), so rainfed responds more and irrigated is not unaffected.
+In region-quarters with SPI-3 at or below $-1$, the mean change in log production was $-0.42$ for rainfed (372 cases) and $-0.08$ for irrigated (386), against $+0.09$ and $+0.05$ in the others.
+About 84\% of the extra rainfed loss comes through area harvested (0.130) and 15\% through yield (0.024). PSA's area harvested falls when planting is skipped and also when a crop fails and is not harvested, and the data cannot tell these apart. Production, area and yield come from one PSA survey, so the decomposition is not independent confirmation, and no source outside PSA has been checked.
 
 \subsection{Live Forecast for November 2026 to January 2027}
-Table~\ref{tab:live} summarises the frozen forecast (data through October 2026; file hash in Section~III-F, checked against the manifest before the table was built). These are forecasts, not results: no outcome is known, and the scoring comes after mid-2027.
-Three things stand out.
+These are forecasts, not results. First, the models forecast a drier-than-normal start, concentrated in the south. For November 2026 the mean $P(\text{SPI-3}\le -1)$ over the 17 regions is 0.28 to 0.37 for the SPI-only learned models against 0.16 for climatology, falling toward climatology by January (0.18 to 0.29). BARMM and SOCCSKSARGEN have $P\ge 0.5$ in every learned-model run at one and two months (headline $P$ 0.69 and 0.70 against climatology 0.21 and 0.16), and Zamboanga, Eastern Visayas, Caraga and Northern Mindanao are also well above climatology; six regions have a headline $P$ below climatology. The latest ONI is $+2.46$ (September 2026), and the southern signal fits the strong Mindanao ONI relation in the EDA, which this paper does not test for 2026.
+Second, LightGBM and random forest with ONI raise $P\ge0.5$ in 17 of 17 regions for January 2027 (mean $P$ 0.73 and 0.72), the same over-warning as in the backtests, while the foundation models with ONI stay at 0.29 to 0.38. These runs are not used for the exposure ranking. Third, at three months no model without ONI beat climatology, so the January column should be read against climatology.
 
-First, the models forecast a drier-than-normal start, concentrated in the south. For November 2026 the mean $P(\text{SPI-3}\le -1)$ over the 17 regions is 0.28 to 0.37 for the SPI-only learned models, against 0.16 for climatology, and it falls toward climatology by January 2027 (0.18 to 0.29 for the SPI-only learned models; 0.16 for climatology). The signal is not spread evenly. BARMM (R-BARMM) and SOCCSKSARGEN (R12) have $P\ge 0.5$ in every learned-model run at one and two months (headline $P$ 0.69 and 0.70 over the three months, against climatology 0.21 and 0.16), and Zamboanga (R09), Eastern Visayas (R08), Caraga (R13) and Northern Mindanao (R10) are also well above climatology (Table~\ref{tab:exposure}). Six regions (Ilocos, CAR, Central Luzon, Davao, Central Visayas and NCR) have a headline $P$ below climatology, so the forecast adds no dry signal there.
-
-Second, the models differ most in how they treat ONI. The LightGBM and random-forest runs with ONI raise $P\ge 0.5$ in 17 of 17 regions for January 2027, with mean $P$ of 0.73 and 0.72, and a mean median forecast of $-1.58$ and $-1.46$. The three foundation models with ONI stay at 0.29 to 0.38 for January, with 1 to 5 regions at or above 0.5. The backtests (Section~IV-C) found that the trained-model ONI runs forecast drought with probability near 0.65 whatever the event, and gained only when drought was widespread. The all-region alarm for January from these two runs is the same pattern: it most likely reflects the high ONI and not regional information, and it is not used for the exposure ranking.
-
-Third, the lead matters. At three months no model beat climatology in 2015--16 or the neutral window, and without ONI none did when the two El Ni\~no events are pooled, so the January 2027 column should be read against the climatology column and the one- and two-month columns carry more weight. Persistence, which repeats the October SPI-3 with its error spread, gives 0.42 at every month and flags 7 regions.
-The latest ONI in the data file is $+2.46$ (September 2026). The dry signal in the south is therefore consistent with a strong El Ni\~no, but this paper does not test that link for 2026.
-
-\input{tab_live}
+\textbf{Interim scoring (9 December 2026).} ERA5 for November 2026 is now available, so the first target month can be scored. December and January cannot. The October values re-downloaded today match the frozen data. Of the 17 regions, 11 had SPI-3 $\le -1$ (mean $-0.97$), a widespread drought like 1997--98.
+CRPS skill relative to climatology was $+0.18$ for LightGBM, $+0.16$ for TimesFM, $+0.11$ for Timestral, $+0.09$ for random forest, $-0.05$ for Chronos-2 and $-0.23$ for persistence. With ONI it was $+0.09$ to $+0.30$ (TimesFM $+0.30$, LightGBM $+0.28$, Chronos-2 $+0.26$). Hit rates were 0.18 to 0.55, false alarm rates 0 to 0.5 and the AUC about 0.5: the models shifted dry but did not rank the regions. With one month, 17 correlated regions and a base rate of 65\%, this is not evidence of skill. The full three months will be scored when ERA5 for January 2027 is available.
 
 \subsection{Exposure and Policy Use}
-Table~\ref{tab:regions} lists the rainfed share of palay production. Rainfed rice is most important in BARMM (71.9\%), Western Visayas
-(R06, 50.5\%), Eastern Visayas (R08, 40.7\%) and Caraga (R13, 37.9\%), and least in Central Luzon (R03, 3.4\%) and Cagayan Valley (R02, 8.6\%).
-Across the 16 regions with palay data, the Spearman correlation between the rainfed share and the regional skill (mean of the five models, both events) was 0.37, 0.44 and 0.32 at one, two and three months. With 16 regions, a coefficient of this size is weak evidence
-that the models do better where rainfed rice matters most, and no test was made. This describes the pilot's skill, not exposure. The exposure ranking itself uses the frozen live forecast.
+\begin{table}[t]
+\caption{Exposure of Rainfed Palay to Forecast Drought, November 2026 to January 2027}
+\label{tab:exposure}
+\centering\small
+\renewcommand{\arraystretch}{1.05}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{|r|l|c|c|c|r|c|r|}
+\hline
+\textbf{Rank} & \textbf{Region} & $P$ & \textbf{Range} & \textbf{Clim.} & \textbf{Rain.\ \%} & \textbf{Index} & \textbf{Vol.\ rank} \\ \hline
+1 & BARMM & 0.69 & 0.59--0.95 & 0.21 & 72 & 0.498 & 1 \\ \hline
+2 & R09 & 0.53 & 0.42--0.87 & 0.18 & 35 & 0.187 & 5 \\ \hline
+3 & R08 & 0.46 & 0.35--0.83 & 0.17 & 41 & 0.187 & 3 \\ \hline
+4 & R13 & 0.42 & 0.36--0.80 & 0.15 & 38 & 0.159 & 6 \\ \hline
+5 & R06 & 0.31 & 0.26--0.72 & 0.17 & 51 & 0.155 & 2 \\ \hline
+6 & R12 & 0.70 & 0.62--0.95 & 0.16 & 17 & 0.117 & 4 \\ \hline
+7 & MIMAROPA & 0.20 & 0.12--0.65 & 0.14 & 27 & 0.054 & 7 \\ \hline
+8 & R10 & 0.43 & 0.35--0.82 & 0.19 & 12 & 0.052 & 10 \\ \hline
+\end{tabular}
+\end{adjustbox}
+\par\smallskip{\footnotesize Top 8 of 16 regions. $P$: headline drought probability; Range: lowest to highest $P$ over all models and runs; Clim.: climatology $P$; Rain.: rainfed share of palay production; Index: $P\times$ share; Vol.\ rank: rank by $P$ times mean annual rainfed production (2021--2025). NCR has no palay data.}
+\end{table}
+Table~\ref{tab:exposure} ranks the regions. BARMM ranks first by a wide margin (index 0.50 against 0.19 for the next two): it has the highest rainfed share (72\%) and a high forecast probability (0.69 against 0.21 for climatology), and it is first by volume too. Zamboanga, Eastern Visayas, Caraga and Western Visayas follow. SOCCSKSARGEN has the highest $P$ (0.70) but only 17\% rainfed, so it ranks sixth. Western Visayas ranks fifth by index but second by volume (about 1.1 million tonnes of rainfed palay a year); offices should look at both. Where $P$ is no higher than climatology, the index only reflects the rainfed share. The ranges are wide because they include the ONI runs, differences of a few hundredths are noise, and the index is not a forecast of loss.
 
-\textbf{Ranking.} Table~\ref{tab:exposure} multiplies the headline drought probability $P$ by the rainfed share. $P$ is the mean of $P(\text{SPI-3}\le -1)$ over November to January and over LightGBM, Chronos-2 and TimesFM without ONI. This rule is set in \code{src/exposure.py}. The ONI runs of the trained models are left out because of the over-warning shown in Section~IV-C. ``Range'' is the lowest to highest $P$ over all models and runs, ``Clim.'' is the climatology $P$, and ``Vol.\ rank'' ranks regions by $P$ times mean annual rainfed production (2021--2025) instead of by share.
-BARMM ranks first by a wide margin (index 0.50, against 0.19 for the next two): it has both the highest rainfed share (72\%) and a high forecast probability (0.69, against 0.21 for climatology), and it is also first by volume. Zamboanga (R09), Eastern Visayas (R08), Caraga (R13) and Western Visayas (R06) follow. SOCCSKSARGEN (R12) has the highest $P$ (0.70) but only 17\% rainfed, so it ranks sixth by index and fourth by volume.
-Western Visayas is fifth by index ($P=0.31$) but second by volume, because its rainfed production is the largest of all regions (about 1.1 million tonnes a year); the choice between share and volume changes the order, and offices should look at both.
-Where $P$ is no higher than climatology (Ilocos, CAR, Central Luzon, Davao, Central Visayas), the index only reflects the rainfed share and the ranking says nothing about a forecast signal. NCR has no palay data and is not ranked.
-
-The ranges are wide (for BARMM, 0.59 to 0.95), because they include the trained-model runs with ONI, and $P$ is coarse, so differences of a few hundredths between regions are noise. The index is not a forecast of loss and the ranking can change once the outcomes are known.
-\input{tab_exposure}
-
-The exposure is an association with the water source and does not estimate yield loss. The rainfed shares of BARMM, R09 and R12 depend on the Sulu and Cotabato/Maguindanao boundary changes that are not yet handled (Section~III-C).
-
-For use by local offices, the results suggest that a one-month lead is the most the models offer without ONI, which is short for decisions
-on irrigation, seed or insurance. At two months the models help in 1997--98 and little in 2015--16, and at three months no model without ONI beat climatology when the events are pooled. The ONI-based runs show skill at longer leads in some cases, but in a way that depends on how widespread the drought is, which cannot be known in advance,
-and with poor discrimination. Persistence was as good as the models in 1997--98, so any claim of added value needs the comparison with persistence and not only with climatology.
-This is a statement about the models tested, not about drought forecasting in general. A formal comparison with the PAGASA seasonal outlook was not made. As context, the 4 November 2026 PAGASA advisory expects below-normal to way-below-normal rainfall for most of the country in November \cite{pagasa2026}, which is broader than the dry signal here, concentrated in the south, so the two should be compared region by region once outcomes are known. For advisory timing, the one-month lead is too short for seed or irrigation decisions, and a two-month lead helped only in 1997--98.
+For local offices, one month is the most the models offer without ONI, which is short for irrigation, seed or insurance decisions, and that skill is mostly built into the index. The ONI runs show skill at longer leads in some cases, but it depends on how widespread the drought is, which cannot be known in advance, and a regression on ONI does about as well. No formal comparison with the PAGASA outlook was made; its 4 November 2026 advisory expects below-normal to way-below-normal rainfall for most of the country \cite{pagasa2026}, broader than the southern signal here, and the two should be compared region by region once outcomes are known.
 
 \subsection{Limitations}
-\textbf{Data.} ERA5 rainfall is less reliable in the tropics than temperature, and less reliable before about 1979, and no gauge or
-satellite check is made here (CHIRPS \cite{chirps} is planned for a later version). Errors in the reference period affect SPI directly, including
-before 1979 for the 1997--98 reference (1967--1996) and for the 240-month context of the foundation models. Each region is represented by 1 to 3 points and not by area averages over rice areas, so
-regional SPI may not represent the rainfed rice districts. Province boundaries change over time, and some splits are not yet
-verified. The latest PSA year is preliminary, and the rainfed share uses 2021--2025 only. Yield is derived from PSA production and area harvested, and area harvested is not area planted. All 17 regions were available for the reported results.
-
-\textbf{Design.} There are very few independent Super El Ni\~no events. The main analysis has two El Ni\~no windows and one neutral
-window, and they differ strongly (drought in 19\% and 61\% of cases), so results that flip sign between them, such as the effect of ONI on the trained models, cannot be summarised by one number. Regions within a window are strongly correlated, so the effective sample is much smaller than the number of forecasts.
-Intervals are from a block bootstrap over origin months, and no adjustment is made for the many comparisons. Pooling two events does not make the intervals valid for a third. The 1997--98 window was added after the first scores were seen, although no setting was changed (Section~III).
-SPI-3 windows overlap: SPI-3 at $t+1$ shares two of its three months of rainfall with SPI-3 at $t$, and at $t+2$ it shares one. Some
-skill at 1 to 2 months, including in the neutral window, may therefore reflect this overlap and not El Ni\~no-specific predictability.
-The neutral comparison is included to check this. SPI ignores temperature and evaporation, so SPEI may show more severe drought in a
-warm El Ni\~no. The alarm threshold of 0.5 is fixed, and the drought probability is coarse because it comes from nine quantiles. The
-machine-learning models are pooled across regions with one model per horizon and quantile, and region-specific models might behave
-differently. The models are used zero-shot or with fixed settings. Fine-tuning the foundation models, for example with LoRA, is left to
-future work, because it needs more compute than a laptop and a validation split from very little data. The ``with ONI'' runs are not
-like-for-like across models, as noted in Section~II. Results depend on the model versions and settings given above. The pretraining data of the foundation models may include weather series from the test periods, so the backtests may not be fully zero-shot; this was not checked. The live forecast is the only test that cannot have been seen in pretraining.
-One of the 43 weather point files was supplied by a collaborator (Section~III).
-
-\textbf{Interpretation.} Exposure is an association between forecast drought and water source, not causation, and no yield loss is
-estimated. The rainfed-versus-irrigated result is an association over the whole record, with SPI from reanalysis, and is not evidence about 2026--27. The live forecast covers a single event and is scored only after mid-2027, so it is not evidence of general skill. This
-is research. It is not an operational warning system and not a replacement for PAGASA outlooks.
+\textbf{Data.} ERA5 is both input and truth. It is less reliable in the tropics and before about 1979 (Section~\ref{sec:eda}). No gauge or satellite check was made. Each region is 1 to 3 points, not an average over rice areas. Province boundaries change, and the latest PSA year is preliminary. ERA5 rainfall is about 20\% higher in 2009--2025 than in 1979--2008, and a BARMM trend of $+201$ mm per decade is unexplained.
+\textbf{Design.} Six windows are still few independent events, regions within a window are correlated, intervals come from a block bootstrap over origins without adjustment for multiple comparisons, and the windows were added one after another after earlier scores were seen. SPI ignores temperature and evaporation. The alarm threshold is fixed and $P$ is coarse because it comes from nine quantiles. The ONI baselines are simple, and neither a dynamical seasonal forecast nor the PAGASA outlook was available in a form that could be scored. Fine-tuning the foundation models is left to future work. The ``with ONI'' runs are not like for like across models, and the pretraining check can show no advantage but cannot prove the periods were unseen.
+\textbf{Interpretation.} Exposure and the rainfed--irrigated result are associations, not causal estimates of yield loss. The live forecast is scored for one of three months, in a drought that covered most regions. This is research, not an operational warning system and not a replacement for PAGASA outlooks.
 
 \section{Conclusion and Future Work}
-In this pilot, ready-made foundation models forecast regional SPI-3 at one to three months with mixed results. Without ONI, they could not be distinguished from a trained gradient-boosting model in most comparisons (one-month CRPS skill 0.36 for TimesFM and Timestral against 0.39 for LightGBM in 2015--16, and 0.53 against 0.55 in 1997--98), and Chronos-2 was somewhat behind in 2015--16.
-All models beat climatology one month ahead in both events, but persistence matched them in 1997--98 and the neutral period gave similar one-month skill, so this should not be read as El Ni\~no-specific warning skill. At three months no model without ONI beat climatology when the two events are pooled.
+This paper tested ready-made foundation models for regional drought early warning in the Philippines against machine learning, simple ENSO baselines and climatology, over five El Ni\~no windows, a neutral year and a recent window. Three conclusions can be drawn.
+First, forecast skill is real only at short leads, and most of it is built into the index. All models beat climatology at one month, but shuffled rainfall gives about 0.30 of the 0.37 to 0.44, and persistence matched them in 1997--98. At three months no model without ONI beat climatology, pooled or with any one event left out, and regional rankings did not carry over between events.
+Second, ONI is the useful ingredient, not the model. It helped the foundation models in 14 of 15 event--model pairs (pooled $+0.12$ to $+0.17$ at three months), but a linear regression on ONI reached $+0.12$, and the tree models gained or lost depending on the event, consistent with a drought probability that rises with event strength whether or not drought is widespread. The foundation models show no sign of a pretraining advantage, and they were slightly below LightGBM without ONI.
+Third, rainfed palay production fell more than irrigated production after dry quarters (0.155 log points per SPI unit, interval 0.09 to 0.23), mostly through area harvested. The frozen live forecast puts the strongest drought signal in southern Mindanao and ranks BARMM first for rainfed exposure (index 0.50 against 0.19 for the next two); its first month (November 2026) is scored in an interim addendum, with the remaining two months pending.
 
-The effect of ONI is the main finding, and it depends on the event. For the trained models it was strongly negative in 2015--16 and positive in 1997--98, so the pooled effect is not distinguishable from zero. For the foundation models it was never clearly negative and the pooled effect was positive (+0.11 to +0.22 at three months).
-Calibration shows why the trained models behave this way: with ONI they forecast drought with probability near 0.65 whatever the event, so they gain when drought is widespread (64\% of cases in 1997--98) and lose when it is patchy (16\% in 2015--16), and their detection scores at three months stay near 0.1. At three months no model, with or without ONI, discriminated drought from non-drought cases clearly better than climatology (ROC AUC). Regional skill rankings did not carry over between the events, so no region-specific warning follows from this pilot.
-In a descriptive check, rainfed palay production fell more than irrigated production after dry quarters (0.155 log points per SPI unit, bootstrap interval 0.09 to 0.23), mostly through area harvested (0.130) and less through yield (0.024). This supports weighting drought forecasts by rainfed share but is only an association.
-The frozen live forecast for November 2026 to January 2027 is not yet scored. It puts the strongest drought signal in southern Mindanao: BARMM and SOCCSKSARGEN have $P(\text{SPI-3}\le -1)\ge 0.5$ in every learned-model run at one and two months. Weighted by rainfed share, BARMM ranks first for exposure (index 0.50, against 0.19 for the next two regions), followed by Zamboanga, Eastern Visayas, Caraga and Western Visayas. Six regions are forecast at or below climatology. The all-region drought alarms of the trained models with ONI in January 2027 repeat the over-warning seen in the backtests and are not used for the ranking.
+These findings come from six windows, 17 correlated regions and few independent droughts, and they are not an operational warning.
+Future work includes a gauge or satellite check of ERA5 rainfall, SPEI, the 1982--83 event with a check of ERA5 before 1979, a comparison with the PAGASA outlook and a dynamical seasonal forecast, region-specific models, an ONI forecast as the future covariate for TimesFM, a source outside PSA for the rainfed--irrigated test, scoring of the live forecast when January 2027 is available, an archived release with a DOI, and fine-tuning of the foundation models.
 
-These findings come from two El Ni\~no events, one neutral window, 17 regions and a small number of independent droughts. Confidence intervals come from a block bootstrap over origin months, with no adjustment for multiple comparisons.
-They describe the models tested and the data used, and they are not an operational warning.
-
-Future work includes CHIRPS rainfall over rice areas, SPEI, a comparison with a dynamical seasonal forecast and with the PAGASA outlook, an ONI forecast as the future covariate for TimesFM, region-specific models, a source outside PSA for the rainfed-versus-irrigated test (satellite vegetation indices, crop-insurance claims), the 1982--83 event with a check of ERA5 before 1979, scoring of the live forecast in mid-2027, and fine-tuning of the
-foundation models.
-
-\textit{Code and data availability.} The code and the frozen live-forecast release (\code{live-forecast-2026-10}) are in the project repository on GitHub at https://github.com/yugnavi/AI201\_project (release \code{live-forecast-2026-10}); there is no Zenodo DOI yet. The data and result files are provided as release assets and are not in the repository history.
+\textit{Code and data availability.} Code, the extra-window runner and the frozen release (\code{live-forecast-2026-10}) are at https://github.com/yugnavi/AI201\_project; data and result files are release assets. There is no Zenodo DOI yet.
 
 \begin{thebibliography}{99}
 \bibitem{gao2026} W. Gao, J. Li, L. Liu, T. D. Le, J. Liu, Y. Zhao, and Y. Chen, ``Lightweight wrappers for adapting time series
-foundation models to regional drought forecasting,'' arXiv:2607.17511v2, 2026 (accepted at KDD 2026 as a poster, as stated on the arXiv page; proceedings details not found).
+foundation models to regional drought forecasting,'' arXiv:2607.17511v2, 2026 (KDD 2026 poster, as stated on the arXiv page).
 \bibitem{phytta2026} W. Gao, J. Li, L. Liu, T. D. Le, J. Liu, Y. Chen, and Y. Zhao, ``PhyTTA: Physics-informed test-time adaptation of
 foundation models for regional drought prediction,'' in \textit{Proc. 35th Int. Joint Conf. Artificial Intelligence (IJCAI-26)}, 2026, pp.~7147--7155, doi:10.24963/ijcai.2026/795.
-\bibitem{lyon2009} B. Lyon and S. J. Camargo, ``The seasonally-varying influence of ENSO on rainfall and tropical cyclone activity in the Philippines,'' \textit{Climate Dynamics}, 2009, doi:10.1007/s00382-008-0380-z.
+\bibitem{lyon2009} B. Lyon and S. J. Camargo, ``The seasonally-varying influence of ENSO on rainfall and tropical cyclone activity in the Philippines,'' \textit{Climate Dynamics}, vol.~32, pp.~125--141, 2009, doi:10.1007/s00382-008-0380-z.
+\bibitem{lyon2006} B. Lyon, H. Cristi, E. R. Verceles, F. D. Hilario, and R. Abastillas, ``Seasonal reversal of the ENSO rainfall signal in the Philippines,'' \textit{Geophys. Res. Lett.}, vol.~33, L24710, 2006, doi:10.1029/2006GL028182.
+\bibitem{gyaneshwar2023} A. Gyaneshwar \textit{et al.}, ``A contemporary review on deep learning models for drought prediction,'' \textit{Sustainability}, vol.~15, no.~7, art.~6160, 2023, doi:10.3390/su15076160.
+\bibitem{labisores2025} R. B. Labisores, B. A. B. Racoma, and G. J. P. Perez, ``Drought assessment of rice in the Philippines using Enhanced Vegetation Index based agricultural drought indices,'' \textit{Int. Arch. Photogramm. Remote Sens. Spatial Inf. Sci.}, vol.~XLVIII-5/W4, PhilGEOS 2025, Quezon City, Nov. 2025.
 \bibitem{pagasa2026} DOST-PAGASA, ``Very strong El Ni\~no is present in the tropical Pacific,'' press release, Quezon City, 4 Nov. 2026. [Online]. Available: https://pagasa.dost.gov.ph/press-release/233
 \bibitem{mckee1993} T. B. McKee, N. J. Doesken, and J. Kleist, ``The relationship of drought frequency and duration to time scales,''
 in \textit{Preprints, 8th Conf. Applied Climatology}, Anaheim, CA, USA, Jan. 1993, pp.~179--184.
+\bibitem{wmo2012} World Meteorological Organization, \textit{Standardized Precipitation Index User Guide}, WMO-No.~1090. Geneva: WMO, 2012.
+\bibitem{edo2025} Copernicus European and Global Drought Observatories, ``Standardized Precipitation Index (SPI),'' indicator factsheet, 2025. [Online]. Available: \url{https://drought.emergency.copernicus.eu/data/factsheets/factsheet_spi.pdf}
+\bibitem{richardson2000} D. S. Richardson, ``Skill and relative economic value of the ECMWF ensemble prediction system,'' \textit{Q. J. R. Meteorol. Soc.}, vol.~126, pp.~649--668, 2000, doi:10.1002/qj.49712656313.
+\bibitem{gneiting2011} T. Gneiting, ``Making and evaluating point forecasts,'' \textit{J. Amer. Statist. Assoc.}, vol.~106, no.~494, pp.~746--762, 2011, doi:10.1198/jasa.2011.r10138.
+\bibitem{gneitingranjan2011} T. Gneiting and R. Ranjan, ``Comparing density forecasts using threshold- and quantile-weighted scoring rules,'' \textit{J. Bus. Econ. Statist.}, vol.~29, no.~3, pp.~411--422, 2011, doi:10.1198/jbes.2010.08110.
+\bibitem{wilks2019} D. S. Wilks, \textit{Statistical Methods in the Atmospheric Sciences}, 4th ed. Amsterdam: Elsevier, 2019, ch.~9.
+\bibitem{jolliffe2012} I. T. Jolliffe and D. B. Stephenson, Eds., \textit{Forecast Verification: A Practitioner's Guide in Atmospheric Science}, 2nd ed. Chichester, UK: Wiley, 2012, doi:10.1002/9781119960003.
 \bibitem{gneiting2007} T. Gneiting and A. E. Raftery, ``Strictly proper scoring rules, prediction, and estimation,'' \textit{J. Amer. Statist. Assoc.}, vol.~102, no.~477, pp.~359--378, 2007, doi:10.1198/016214506000001437.
 \bibitem{hersbach2020} H. Hersbach \textit{et al.}, ``The ERA5 global reanalysis,'' \textit{Q. J. R. Meteorol. Soc.}, vol.~146, pp.~1999--2049, 2020, doi:10.1002/qj.3803.
-\bibitem{era5data} H. Hersbach \textit{et al.}, ``ERA5 hourly data on single levels from 1940 to present,'' ECMWF Copernicus Climate Change Service Climate Data Store, 2023, doi:10.24381/cds.adbb2d47.
+\bibitem{era5data} H. Hersbach \textit{et al.}, ``ERA5 hourly data on single levels from 1940 to present,'' Copernicus Climate Change Service Climate Data Store, 2023, doi:10.24381/cds.adbb2d47.
 \bibitem{openmeteo} P. Zippenfenig, ``Open-Meteo.com Weather API,'' software, Zenodo, 2023, doi:10.5281/zenodo.7970649.
 \bibitem{oni} NOAA Climate Prediction Center, ``Oceanic Ni\~no Index (ONI),'' file \code{oni.ascii.txt}, downloaded 29 Nov. 2026. [Online]. Available: \url{https://origin.cpc.ncep.noaa.gov/products/analysis_monitoring/ensostuff/ONI_v5.php}
-\bibitem{psa} Philippine Statistics Authority, ``OpenStat, matrices 2E4EVCP0 and 2E4EAHC0: Palay and corn volume of production and area harvested by ecosystem,
-by quarter, by region and by province.'' [Online]. Available: https://openstat.psa.gov.ph. Accessed: 29 Nov. 2026.
-\bibitem{chirps} C. Funk \textit{et al.}, ``The climate hazards infrared precipitation with stations---a new environmental record for monitoring extremes,'' \textit{Scientific Data}, vol.~2, art.~150066, 2015, doi:10.1038/sdata.2015.66.
-\bibitem{chronos2} A. F. Ansari \textit{et al.}, ``Chronos-2: From univariate to universal forecasting,'' arXiv:2510.15821, 2025; model: \code{amazon/chronos-2}, https://huggingface.co/amazon/chronos-2.
+\bibitem{psa} Philippine Statistics Authority, ``OpenStat: palay production and area harvested by ecosystem, quarter, region and province (matrices 2E4EVCP0, 2E4EAHC0).'' [Online]. Available: https://openstat.psa.gov.ph. Accessed: 29 Nov. 2026.
+\bibitem{chronos2} A. F. Ansari \textit{et al.}, ``Chronos-2: From univariate to universal forecasting,'' arXiv:2510.15821, 2025; model: \code{amazon/chronos-2}.
 \bibitem{timesfm} A. Das, W. Kong, R. Sen, and Y. Zhou, ``A decoder-only foundation model for time-series forecasting,'' in \textit{Proc. ICML}, 2024, arXiv:2310.10688.
-\bibitem{timesfm25} Google Research, ``TimesFM 2.5 (200M, PyTorch),'' model card, https://huggingface.co/google/timesfm-2.5-200m-pytorch. No separate technical report for version 2.5 was found; the 2024 paper \cite{timesfm} describes the first version.
-\bibitem{timestral} A. Petralia \textit{et al.} (Mistral AI), ``Timestral,'' arXiv:2610.37585, 2026 (356 authors); model: \code{mistralai/Timestral-209M}, https://huggingface.co/mistralai/Timestral-209M.
-
+\bibitem{timesfm25} Google Research, ``TimesFM 2.5 (200M, PyTorch),'' model card, https://huggingface.co/google/timesfm-2.5-200m-pytorch. No technical report for v2.5 was found; \cite{timesfm} covers v1.
+\bibitem{timestral} A. Petralia \textit{et al.} (Mistral AI), ``Timestral,'' arXiv:2610.37585, 2026; model: \code{mistralai/Timestral-209M}.
 \end{thebibliography}
 
 \end{document}

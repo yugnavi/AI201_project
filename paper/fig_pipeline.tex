@@ -1,0 +1,6 @@
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/fig_pipeline.pdf}
+\caption{End-to-end data pipeline. Blue boxes are external data; white boxes are processing steps, each labelled with its script; grey boxes are results. The upper lane builds the regional series, the SPI-3 index and the forecasts (7 models, each without and with ONI); the lower lane scores them, issues the frozen live forecast and combines it with the PSA rainfed share into the exposure table. Black circles mark the leakage controls of Section~III-D: L1, the SPI reference ends before each window; L2, inputs end at the origin month $t$; L3, ONI is used only up to $t-1$; L4, trained models are fitted only on targets before the window; L5, the live code and data are frozen before outcomes are known. The rainfed-versus-irrigated regression (Section~III-E) uses the same PSA and SPI-3 data and is not drawn.}
+\label{fig:pipeline}
+\end{figure*}

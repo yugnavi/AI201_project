@@ -1,0 +1,21 @@
+(a) E1997: peak share of regions with SPI-3<=-1 = 100% in 1998-01; first month >=50%: 1997-12; months 1997-08..1998-08
+(a) E2015: peak share of regions with SPI-3<=-1 = 41% in 2016-03; first month >=50%: never; months 2015-08..2016-08
+(a) NEUTRAL: peak share of regions with SPI-3<=-1 = 12% in 2012-08; first month >=50%: never; months 2012-08..2013-08
+(b) 1960s vs 1979-2008, mean over regions: north -27.3%, south -11.7%
+(b) 1950-78 vs 1979-2008 step: significant (Welch p<0.05) in 8 of 17 regions: CAR,MIMAROPA,NCR,R01,R02,R03,R05,R4A; pct_diff range 10.1..18.3; non-significant: BARMM,R06,R07,R08,R09,R10,R11,R12,R13
+(b) south regions with p>=0.05: 9 of 9
+(c) mean r by month: 1:-0.55, 2:-0.58, 3:-0.71, 4:-0.78, 5:-0.65, 6:-0.52, 7:-0.29, 8:-0.09, 9:-0.03, 10:-0.33, 11:-0.47, 12:-0.58
+(c) Jul-Sep mean r: -0.14; Jan-May mean r: -0.65
+event row E1982: {'peak': np.float64(2.14), 'anyd': 17, 'share': np.float64(48.86877828054298), 'minspi': np.float64(-3.477966231117329), 'rain': np.float64(-18.4094098828012), 'temp': np.float64(0.567074601273155)}
+event row E1997: {'peak': np.float64(2.37), 'anyd': 17, 'share': np.float64(57.466063348416284), 'minspi': np.float64(-2.4953396840959132), 'rain': np.float64(-31.116077582604373), 'temp': np.float64(0.6640450396429249)}
+event row E2009: {'peak': np.float64(1.5), 'anyd': 17, 'share': np.float64(23.981900452488688), 'minspi': np.float64(-1.5818667606235723), 'rain': np.float64(-6.1998389485117595), 'temp': np.float64(0.5308996796060215)}
+event row E2015: {'peak': np.float64(2.59), 'anyd': 14, 'share': np.float64(16.7420814479638), 'minspi': np.float64(-1.5101395741948511), 'rain': np.float64(-8.109714453050888), 'temp': np.float64(0.6799788085889313)}
+event row E2018: {'peak': np.float64(1.05), 'anyd': 14, 'share': np.float64(23.981900452488688), 'minspi': np.float64(-1.6708098802468765), 'rain': np.float64(-11.703377418930572), 'temp': np.float64(0.45892218346890074)}
+event row E2023: {'peak': np.float64(1.99), 'anyd': 16, 'share': np.float64(15.384615384615385), 'minspi': np.float64(-1.3393013327048182), 'rain': np.float64(-6.735530513797916), 'temp': np.float64(0.8208286612040789)}
+event row NEUTRAL: {'peak': np.float64(0.39), 'anyd': 4, 'share': np.float64(2.262443438914027), 'minspi': np.float64(-0.834448225193707), 'rain': np.float64(14.871720098905827), 'temp': np.float64(0.3824241985510065)}
+event row RECENT: {'peak': np.float64(2.46), 'anyd': 16, 'share': np.float64(23.52941176470588), 'minspi': np.float64(-1.7588525047173578), 'rain': np.float64(1.6881366537643938), 'temp': np.float64(0.4706168945310563)}
+SPI in reference: P(SPI<=-1) range 0.167..0.170 (nominal 0.159); mean -0.00..0.00; sd 1.00..1.00
+E2015 shares: E1982:48.9%, E1997:57.5%, E2015:16.7%, NEUTRAL:2.3%
+cross-region SPI-3 correlation (E-period file): mean 0.56, min 0.17
+best-lag r 1950-2026: BARMM:-0.61@0, R10:-0.57@0, R12:-0.56@1, R07:-0.49@1, R09:-0.48@1, R13:-0.47@2, R06:-0.44@1, R08:-0.43@2, MIMAROPA:-0.40@3, R05:-0.37@2, R11:-0.34@3, R4A:-0.33@1, CAR:-0.31@5, R02:-0.30@3, NCR:-0.29@3, R01:-0.28@5, R03:-0.28@4
+best-lag r 1979-2026: BARMM:-0.64@1, R10:-0.61@1, R07:-0.58@2, R06:-0.58@2, R12:-0.57@1, R08:-0.54@3, R09:-0.54@1, MIMAROPA:-0.54@3, R13:-0.52@2, R05:-0.50@2, R4A:-0.43@1, R02:-0.42@3, R03:-0.40@4, CAR:-0.38@4, NCR:-0.38@3, R11:-0.37@4, R01:-0.35@4

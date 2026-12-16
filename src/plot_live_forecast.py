@@ -1,10 +1,6 @@
-"""Plot the FROZEN live forecast (read-only on results/live_forecast_2026-10.csv and data/processed).
+"""Plot the frozen live forecast. Read-only on the frozen files; writes results/forecast_plots/*.png.
 
-Usage: .venv/bin/python src/plot_live_forecast.py
-Output: results/forecast_plots/*.png  (new folder; the frozen files are never written)
-
-Observed SPI-3 uses the same reference as the frozen forecast (manifest `spi_reference`).
-Forecast is research on early-warning skill, not an official warning.
+    .venv/bin/python src/plot_live_forecast.py
 """
 from __future__ import annotations
 
@@ -54,7 +50,6 @@ def save(fig, name, foot_y=-0.06, extra=""):
     plt.close(fig)
 
 
-# ---- 1. regional-mean median, univariate vs +ONI
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharey=True)
 for ax, run, title in zip(axes, ["none", "oni"], ["SPI only", "SPI + ONI"]):
     d = fc[fc.run == run]
@@ -82,7 +77,6 @@ fig.legend(h1, l1, ncol=7, fontsize=8.5, frameon=False, loc="lower center", bbox
 fig.suptitle("Models agree on a drier-than-normal tilt; ONI makes the ML models much drier", x=0.01, ha="left", fontsize=12)
 save(fig, "01_regional_mean_median_by_model.png", foot_y=-0.12)
 
-# ---- 2. P(SPI <= -1): region x model/run heatmaps per horizon
 order = [("climatology", "none"), ("persistence", "none"), ("lightgbm", "none"), ("random_forest", "none"),
          ("chronos2", "none"), ("timesfm", "none"), ("timestral", "none"), ("lightgbm", "oni"),
          ("random_forest", "oni"), ("chronos2", "oni"), ("timesfm", "oni"), ("timestral", "oni")]
@@ -105,7 +99,6 @@ fig.colorbar(im, ax=axes, shrink=0.6, label="P(SPI-3 ≤ −1)")
 fig.suptitle("Probability of moderate drought by region and model (left of line: SPI only; right: SPI + ONI)", x=0.01, ha="left", fontsize=12)
 save(fig, "02_p_drought_region_model.png", foot_y=-0.2, extra=" P(drought) is read from 9 quantiles, so .05 and .95 are floor/ceiling values.")
 
-# ---- 3. per-region fan charts with recent observed SPI-3
 fig, axes = plt.subplots(4, 5, figsize=(16, 12), sharey=True)
 fig.subplots_adjust(hspace=0.5, top=0.93)
 months_obs = pd.period_range("2025-11", "2026-10", freq="M")
@@ -133,7 +126,6 @@ fig.suptitle("Observed SPI-3 and frozen forecast medians by region (Chronos-2 sh
 fig.supylabel("SPI-3", x=0.005)
 save(fig, "03_region_fan_charts.png", foot_y=0.02)
 
-# ---- 4. model spread by region at 3 months: dumbbell min..max across univariate models vs ONI-ML
 fig, ax = plt.subplots(figsize=(8.5, 6))
 uni = fc[(fc.run == "none") & (fc.horizon == 3) & (fc.model != "climatology")]
 oni_ml = fc[(fc.run == "oni") & (fc.horizon == 3) & (fc.model.isin(["lightgbm", "random_forest"]))]

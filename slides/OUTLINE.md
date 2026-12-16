@@ -9,7 +9,7 @@ Time budget: 9:55 for 10 slides. One idea per slide. Keep text short and let the
 ---
 
 ## 1. Title (0:20)
-- Early Warning of Super El Niño Drought in the Philippines: Zero-Shot Time Series Foundation Models vs Machine Learning
+- TUYOT: Zero-Shot Foundation Models for Super El Niño Drought Early Warning in the Philippines
 - Name, program, date (2 Dec 2026)
 - One line to say: "Can cheap, ready-made forecasting models warn Philippine regions of drought, and who is most exposed?"
 

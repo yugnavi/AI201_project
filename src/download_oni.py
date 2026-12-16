@@ -1,17 +1,11 @@
-"""Download NOAA CPC Oceanic Nino Index (ONI) and convert to a monthly table.
+"""Download the NOAA CPC Oceanic Nino Index and convert it to a monthly table.
 
-Usage:
     python src/download_oni.py
-    python src/download_oni.py --file path/to/oni.ascii.txt   # if you downloaded it by hand
+    python src/download_oni.py --file path/to/oni.ascii.txt   # if downloaded by hand
 
-Source: https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt
-Format: SEAS YR TOTAL ANOM (3-month running season, e.g. DJF 1950).
-Each season is assigned to its CENTRE month (DJF -> Jan, ..., NDJ -> Dec).
-
-Leakage note: the ONI for month m uses SST from m+1, so it is only known about one month
-later. When used as a covariate, a forecast made at origin t may use ONI up to t-1 only.
-
-Output: data/raw/oni/oni_monthly.csv  columns: month (YYYY-MM), oni
+Each 3-month season is assigned to its centre month. ONI for month m uses SST from m+1, so a forecast
+at origin t may use ONI up to t-1 only.
+Output: data/raw/oni/oni_monthly.csv (month, oni).
 """
 from __future__ import annotations
 

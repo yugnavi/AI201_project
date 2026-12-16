@@ -1,0 +1,109 @@
+pooled5 SPI-only h1: 0.37 to 0.44; persistence 0.36
+  pooled5 h1 lightgbm/none: 0.44 [0.37, 0.51]
+  pooled5 h1 lightgbm/oni: 0.44 [0.35, 0.52]
+  pooled5 h1 random_forest/none: 0.43 [0.35, 0.50]
+  pooled5 h1 random_forest/oni: 0.43 [0.34, 0.52]
+  pooled5 h1 chronos2/none: 0.37 [0.28, 0.46]
+  pooled5 h1 chronos2/oni: 0.41 [0.32, 0.48]
+  pooled5 h1 timesfm/none: 0.41 [0.33, 0.48]
+  pooled5 h1 timesfm/oni: 0.46 [0.38, 0.53]
+  pooled5 h1 timestral/none: 0.41 [0.32, 0.49]
+  pooled5 h1 timestral/oni: 0.45 [0.36, 0.52]
+  pooled5 h1 oni_reg/oni: 0.43 [0.34, 0.50]
+  pooled5 h1 oni_phase/oni: 0.12 [0.02, 0.21]
+pooled5 SPI-only h2: 0.13 to 0.18; persistence 0.05
+  pooled5 h2 lightgbm/none: 0.18 [0.10, 0.26]
+  pooled5 h2 lightgbm/oni: 0.19 [0.05, 0.31]
+  pooled5 h2 random_forest/none: 0.18 [0.10, 0.27]
+  pooled5 h2 random_forest/oni: 0.17 [0.03, 0.30]
+  pooled5 h2 chronos2/none: 0.13 [0.02, 0.23]
+  pooled5 h2 chronos2/oni: 0.21 [0.11, 0.29]
+  pooled5 h2 timesfm/none: 0.16 [0.07, 0.25]
+  pooled5 h2 timesfm/oni: 0.28 [0.16, 0.38]
+  pooled5 h2 timestral/none: 0.16 [0.06, 0.26]
+  pooled5 h2 timestral/oni: 0.25 [0.16, 0.34]
+  pooled5 h2 oni_reg/oni: 0.23 [0.11, 0.34]
+  pooled5 h2 oni_phase/oni: 0.10 [-0.00, 0.20]
+pooled5 SPI-only h3: -0.07 to 0.02; persistence -0.23
+  pooled5 h3 lightgbm/none: 0.01 [-0.07, 0.08]
+  pooled5 h3 lightgbm/oni: 0.03 [-0.12, 0.18]
+  pooled5 h3 random_forest/none: 0.02 [-0.05, 0.09]
+  pooled5 h3 random_forest/oni: -0.01 [-0.18, 0.15]
+  pooled5 h3 chronos2/none: -0.07 [-0.17, 0.03]
+  pooled5 h3 chronos2/oni: 0.05 [-0.03, 0.14]
+  pooled5 h3 timesfm/none: -0.04 [-0.12, 0.04]
+  pooled5 h3 timesfm/oni: 0.14 [0.01, 0.25]
+  pooled5 h3 timestral/none: -0.04 [-0.14, 0.05]
+  pooled5 h3 timestral/oni: 0.11 [0.02, 0.20]
+  pooled5 h3 oni_reg/oni: 0.12 [-0.01, 0.24]
+  pooled5 h3 oni_phase/oni: 0.09 [-0.01, 0.20]
+h1 SPI-only five models range by window: E1997 0.50..0.55; E2009 0.23..0.32; E2015 0.28..0.39; E2018 0.42..0.46; E2023 0.35..0.43; RECENT 0.34..0.39
+h1 persistence by window: E1997 0.55; E2009 0.19; E2015 0.25; E2018 0.36; E2023 0.34; RECENT 0.30
+h3 SPI-only five models range by window: E1997 0.10..0.16; E2009 -0.21..-0.13; E2015 -0.16..-0.04; E2018 -0.00..0.07; E2023 -0.17..-0.04; RECENT -0.15..0.00
+h3 persistence by window: E1997 0.18; E2009 -0.42; E2015 -0.47; E2018 -0.40; E2023 -0.36; RECENT -0.43
+h3 lightgbm/none: windows with skill>0: 3 of 6; values 0.15, -0.17, -0.04, 0.06, -0.04, 0.00
+h3 lightgbm/oni: windows with skill>0: 4 of 6; values 0.47, 0.08, -0.77, 0.23, -0.18, 0.01
+h3 random_forest/none: windows with skill>0: 2 of 6; values 0.16, -0.14, -0.05, 0.07, -0.04, -0.01
+h3 random_forest/oni: windows with skill>0: 3 of 6; values 0.45, 0.07, -0.83, 0.27, -0.33, -0.04
+h3 chronos2/none: windows with skill>0: 1 of 6; values 0.10, -0.21, -0.16, -0.00, -0.16, -0.15
+h3 chronos2/oni: windows with skill>0: 2 of 6; values 0.27, -0.00, -0.17, 0.05, -0.03, -0.09
+h3 timesfm/none: windows with skill>0: 2 of 6; values 0.12, -0.13, -0.15, 0.01, -0.13, -0.09
+h3 timesfm/oni: windows with skill>0: 4 of 6; values 0.45, 0.02, -0.14, 0.06, 0.05, -0.16
+h3 timestral/none: windows with skill>0: 2 of 6; values 0.14, -0.16, -0.13, 0.00, -0.17, -0.15
+h3 timestral/oni: windows with skill>0: 4 of 6; values 0.34, 0.03, -0.06, 0.04, 0.03, -0.09
+h3 oni_reg: windows >0: 4 of 6; 0.51, 0.04, -0.37, 0.17, -0.08, 0.08
+h3 oni_phase: windows >0: 4 of 6; 0.29, 0.07, -0.10, 0.12, -0.08, 0.12
+LOEO pooled h3 lightgbm/none: min -0.05 max 0.05
+LOEO pooled h3 lightgbm/oni: min -0.16 max 0.19
+LOEO pooled h3 random_forest/none: min -0.04 max 0.06
+LOEO pooled h3 random_forest/oni: min -0.20 max 0.15
+LOEO pooled h3 chronos2/none: min -0.14 max -0.03
+LOEO pooled h3 chronos2/oni: min -0.04 max 0.10
+LOEO pooled h3 timesfm/none: min -0.11 max -0.01
+LOEO pooled h3 timesfm/oni: min 0.00 max 0.19
+LOEO pooled h3 timestral/none: min -0.12 max -0.01
+LOEO pooled h3 timestral/oni: min 0.01 max 0.14
+LOEO pooled h3 oni_reg/oni: min -0.06 max 0.21
+ONI effect h3 lightgbm: events >0: 3 of 5; 0.32, 0.25, -0.73, 0.17, -0.14; pooled 0.03 [-0.12,0.16]
+  regions where ONI helps (pooled5, h3) lightgbm: 9 of 17
+ONI effect h3 random_forest: events >0: 3 of 5; 0.28, 0.21, -0.78, 0.20, -0.29; pooled -0.02 [-0.18,0.12]
+  regions where ONI helps (pooled5, h3) random_forest: 9 of 17
+ONI effect h3 chronos2: events >0: 4 of 5; 0.17, 0.20, -0.01, 0.05, 0.13; pooled 0.12 [0.06,0.18]
+  regions where ONI helps (pooled5, h3) chronos2: 16 of 17
+ONI effect h3 timesfm: events >0: 5 of 5; 0.33, 0.16, 0.00, 0.05, 0.19; pooled 0.17 [0.09,0.25]
+  regions where ONI helps (pooled5, h3) timesfm: 16 of 17
+ONI effect h3 timestral: events >0: 5 of 5; 0.20, 0.19, 0.08, 0.03, 0.20; pooled 0.15 [0.12,0.18]
+  regions where ONI helps (pooled5, h3) timestral: 15 of 17
+FM-LGBM h1 chronos2: mean over 1997/2009/2015/2018 -0.072; 2023 -0.075; RECENT -0.054
+FM-LGBM h1 timesfm: mean over 1997/2009/2015/2018 -0.028; 2023 -0.029; RECENT -0.009
+FM-LGBM h1 timestral: mean over 1997/2009/2015/2018 -0.028; 2023 -0.044; RECENT -0.047
+FM-LGBM h2 chronos2: mean over 1997/2009/2015/2018 -0.048; 2023 -0.097; RECENT -0.087
+FM-LGBM h2 timesfm: mean over 1997/2009/2015/2018 -0.013; 2023 -0.056; RECENT -0.028
+FM-LGBM h2 timestral: mean over 1997/2009/2015/2018 -0.011; 2023 -0.085; RECENT -0.075
+FM-LGBM h3 chronos2: mean over 1997/2009/2015/2018 -0.066; 2023 -0.127; RECENT -0.158
+FM-LGBM h3 timesfm: mean over 1997/2009/2015/2018 -0.038; 2023 -0.097; RECENT -0.092
+FM-LGBM h3 timestral: mean over 1997/2009/2015/2018 -0.035; 2023 -0.134; RECENT -0.149
+regional Spearman across window pairs h1: mean -0.08 min -0.36 max 0.62
+regional Spearman across window pairs h2: mean -0.07 min -0.47 max 0.63
+regional Spearman across window pairs h3: mean 0.02 min -0.57 max 0.26
+overlap-shuffled E2015 lightgbm h1: 0.30 (sd 0.01)
+overlap-shuffled E2015 lightgbm h2: 0.11 (sd 0.01)
+overlap-shuffled E2015 lightgbm h3: 0.01 (sd 0.02)
+overlap-shuffled E2015 persistence h1: 0.13 (sd 0.01)
+overlap-shuffled E2015 persistence h2: -0.24 (sd 0.11)
+overlap-shuffled E2015 persistence h3: -0.48 (sd 0.10)
+overlap-shuffled NEUTRAL lightgbm h1: 0.30 (sd 0.03)
+overlap-shuffled NEUTRAL lightgbm h2: 0.10 (sd 0.02)
+overlap-shuffled NEUTRAL lightgbm h3: 0.02 (sd 0.00)
+overlap-shuffled NEUTRAL persistence h1: 0.15 (sd 0.04)
+overlap-shuffled NEUTRAL persistence h2: -0.16 (sd 0.06)
+overlap-shuffled NEUTRAL persistence h3: -0.41 (sd 0.14)
+real E2015 lightgbm h1: 0.39
+real NEUTRAL lightgbm h1: 0.31
+real E1997 lightgbm h1: 0.55
+real E2015 lightgbm h2: 0.13
+real NEUTRAL lightgbm h2: 0.10
+real E1997 lightgbm h2: 0.32
+real E2015 lightgbm h3: -0.04
+real NEUTRAL lightgbm h3: 0.03
+real E1997 lightgbm h3: 0.15

@@ -1,0 +1,27 @@
+\begin{figure*}[t]
+\centering
+\resizebox{0.97\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, text width=4.0cm, minimum height=2.3cm, inner sep=3pt, font=\footnotesize},
+  setup/.style={box, fill=gray!12},
+  res/.style={box, fill=green!10},
+  fin/.style={box, text width=13.5cm, minimum height=1.4cm, fill=orange!12},
+  arr/.style={-{Stealth[length=2.2mm]}, thick}]
+\node[setup] (q) at (0,0) {\textbf{Problem and questions} (Sec.~I): can ready-made models warn of drought 1 to 3 months ahead in Super El Ni\~no years, and which rainfed-rice areas are most exposed?};
+\node[setup] (d) at (5,0) {\textbf{Data and drought index} (Sec.~II-A, III-A to III-C): ERA5 rainfall, ONI, PSA palay; SPI-3 for 17 regions};
+\node[setup] (e) at (10,0) {\textbf{Experimental design} (Sec.~III-D): events 2015--16, 1997--98 and neutral; monthly forecast origins; five leakage controls};
+\node[setup] (m) at (15,0) {\textbf{Models and measures} (Sec.~II-B, II-C): 3 foundation models, 2 ML models, 2 baselines, with and without ONI; CRPS skill, detection, ROC AUC, Brier};
+\draw[arr] (q) -- (d); \draw[arr] (d) -- (e); \draw[arr] (e) -- (m);
+\node[res] (r1) at (0,-4.4) {\textbf{Q1. Skill at 1 to 3 months} (Sec.~IV-A, IV-F): models against climatology, persistence and machine learning};
+\node[res] (r2) at (5,-4.4) {\textbf{Q2. Does ONI help?} (Sec.~IV-B to IV-D): change in skill, calibration, drought detection};
+\node[res] (r3) at (10,-4.4) {\textbf{Q3. Which regions and rice areas?} (Sec.~IV-E, IV-G, IV-I): regional skill, rainfed against irrigated palay, exposure};
+\node[res] (r4) at (15,-4.4) {\textbf{Q4. Live forecast} (Sec.~III-F, IV-H): November 2026 to January 2027, frozen before outcomes, not yet scored};
+\draw (m.south) -- (15,-2.15); \draw (0,-2.15) -- (15,-2.15);
+\foreach \n/\x in {r1/0,r2/5,r3/10,r4/15} \draw[arr] (\x,-2.15) -- (\n.north);
+\node[fin] (c) at (7.5,-7.7) {\textbf{Limitations and conclusion} (Sec.~IV-J, V): what the results do and do not show; research on early-warning skill, not an official warning; future work};
+\foreach \n/\x in {r1/0,r2/5,r3/10,r4/15} \draw (\n.south) -- (\x,-6.1);
+\draw (0,-6.1) -- (15,-6.1); \draw[arr] (7.5,-6.1) -- (c.north);
+\end{tikzpicture}}
+\caption{Flow of the study and of this paper. Grey: set-up; green: results, one block per research question; orange: reading of the results. Section numbers show where each step is described.}
+\label{fig:flow}
+\end{figure*}

@@ -1,11 +1,9 @@
-"""Visual monitor for the data downloads (weather, ONI, PSA).
+"""Visual monitor for the downloads (weather, ONI, PSA).
 
-Usage:
     python src/monitor_downloads.py            # write results/download_status.html once
-    python src/monitor_downloads.py --watch    # rewrite it every 10 s (Ctrl-C to stop)
+    python src/monitor_downloads.py --watch    # rewrite it every 10 s
 
-Then open results/download_status.html in a browser; it auto-refreshes every 10 s.
-Read-only: it only inspects data/raw/*, config/*.yaml and results/download_weather.log.
+Read-only. Open results/download_status.html in a browser.
 """
 from __future__ import annotations
 

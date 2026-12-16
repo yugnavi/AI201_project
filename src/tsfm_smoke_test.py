@@ -1,12 +1,9 @@
-"""One test forecast per TSFM, to confirm the environment works. NOT an evaluation.
+"""One test forecast per TSFM to confirm the environment works. Not an evaluation.
 
-Usage (run in each model's own venv):
     .venv-chronos/bin/python src/tsfm_smoke_test.py --model chronos2
     .venv-timesfm/bin/python src/tsfm_smoke_test.py --model timesfm
 
-Forecasts SPI-3 for one region from a single origin inside the E2015 window, using only data up to
-the origin (leakage rule 2) and an SPI reference that ends before the event window (rule 1).
-Prints quantiles next to the observed SPI-3. One origin says nothing about skill.
+Forecasts SPI-3 for one region from one origin in the E2015 window, using data up to that origin only.
 """
 from __future__ import annotations
 

@@ -1,13 +1,8 @@
-"""Keep re-running download_weather.py until every region point file exists.
+"""Re-run download_weather.py until every region point file exists.
 
-Usage:
     python src/run_weather_until_done.py [--sleep-min 30] [--max-attempts 24]
 
-* Waits for any already-running download_weather.py to exit first (never runs two at once).
-* After each exit, if points are still missing, sleeps (default 30 min, lets Open-Meteo's
-  rate limit recover) and starts it again. download_weather.py skips finished points.
-* Output is appended to results/download_weather.log (the monitor page reads it);
-  wrapper messages go to results/weather_wrapper.log.
+Waits for a running download to finish, then sleeps between retries so the rate limit can recover.
 """
 from __future__ import annotations
 

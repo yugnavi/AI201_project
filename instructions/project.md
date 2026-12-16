@@ -1,6 +1,6 @@
 # Project
 
-**Working title:** Early Warning of Super El Niño Drought in the Philippines: Zero-Shot Time Series Foundation Models vs Machine Learning, with a Live Forecast of the 2026–27 Event
+**Working title:** TUYOT: Zero-Shot Foundation Models vs Machine Learning for Super El Niño Drought Early Warning in the Philippines, with a Live 2026–27 Forecast
 
 **One-line story:** A very strong El Niño is underway (PAGASA, Nov 4 2026: present now, likely peaking end-2026, persisting into H1 2027). Can cheap pretrained models give Philippine regions useful drought warning, and which rainfed-rice areas are most exposed?
 

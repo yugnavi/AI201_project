@@ -1,16 +1,8 @@
-"""Build paper figures and LaTeX tables from the real result files. Re-run after any new scoring run.
+"""Build the paper figures and LaTeX tables from the result files. Re-run after any new scoring run.
 
     .venv/bin/python paper/make_paper_assets.py
 
-Reads : results/scores/headline.csv, by_region.csv           (E2015, NEUTRAL)
-        results/scores/bootstrap_{E2015,E1997}_block3.csv  (ROC AUC with 95% intervals)
-        results/scores_E1997/headline.csv, by_region.csv     (E1997)
-        results/scores_extra/pooled_skill_E2015_E1997.csv, oni_effect_E2015_E1997.csv,
-                             oni_effect_by_region_E2015_E1997.csv, calibration_summary_E2015_E1997.csv,
-                             psa_association.csv
-        results/forecasts/*.parquet (reliability figure), data/processed/psa_region_rainfed_share.csv, config/regions.yaml
-Writes: paper/figures/*.pdf, paper/tab_*.tex, paper/numbers.txt (values quoted in the text)
-Nothing here invents a number: every cell comes from a file above.
+Writes paper/figures/*.pdf, paper/tab_*.tex and paper/numbers.txt. Every number comes from a result file.
 """
 import glob
 import sys
@@ -55,7 +47,6 @@ n_reg = reg["region"].nunique()
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False,
                      "font.family": "serif"})
 
-# ---------- Fig 1: CRPS skill vs horizon ----------
 events3 = ["E2015", "E1997", "NEUTRAL"]
 fig, axes = plt.subplots(3, 2, figsize=(7.2, 6.0), sharex=True, sharey=True)
 for i, ev in enumerate(events3):
@@ -78,7 +69,6 @@ fig.tight_layout()
 fig.savefig(P / "figures/fig_skill_horizon.pdf")
 plt.close(fig)
 
-# ---------- Fig 2: region heat map, E2015 and E1997 (SPI only) ----------
 order_regions = sorted(reg["region"].unique())
 fig, axes = plt.subplots(2, 3, figsize=(7.2, 6.2), sharey=True, gridspec_kw={"hspace": 0.18})
 for i, ev in enumerate(["E2015", "E1997"]):
@@ -100,14 +90,12 @@ fig.colorbar(im, ax=axes, shrink=0.7, label="CRPS skill vs climatology")
 fig.savefig(P / "figures/fig_region_heatmap.pdf", bbox_inches="tight")
 plt.close(fig)
 
-# ---------- Fig 3: reliability (pooled El Nino events) ----------
 import calibration as cb  # noqa: E402
 fpaths = sorted(glob.glob(str(ROOT / "results/forecasts/*_E2015_*.parquet")) + glob.glob(str(ROOT / "results/forecasts/*_E1997_*.parquet"))
                 + [str(ROOT / "results/forecasts/baselines_ml_E2015.parquet"), str(ROOT / "results/forecasts/baselines_ml_E1997.parquet")])
 cb.plot_reliability(cb.load(fpaths), P / "figures/fig_reliability.pdf", horizons=(1, 3))
 
 
-# ---------- tables ----------
 def fmt(v, d=2):
     if pd.isna(v):
         return "--"
@@ -301,7 +289,6 @@ for code, info in regions.items():
 rows += [r"\end{tabular}", r"\end{table}"]
 (P / "tab_regions.tex").write_text("\n".join(rows) + "\n")
 
-# ---------- numbers quoted in text ----------
 out = [f"regions in results: {n_reg} {sorted(in_res)}"]
 for ev in events3:
     for h in [1, 2, 3]:

@@ -1,20 +1,10 @@
-"""Pooled skill across Super El Nino events, and the ONI effect (+ONI minus univariate), with block-bootstrap CIs.
+"""Pooled skill across El Nino events, and the ONI effect (+ONI minus univariate), with block-bootstrap CIs.
 
 Usage:
     python src/pooled_analysis.py --events E2015 E1997 [--reps 5000] [--block 3] [--out results/scores_extra]
 
-Files are taken from results/forecasts: baselines_ml_<EV>.parquet, <model>_<EV>_<run>.parquet.
-
-Method (extends bootstrap_ci.py, same conventions)
-- Unit = forecast origin month; all regions of an origin stay together; circular blocks of --block origins.
-- POOLED = the listed events together. Origins are resampled WITHIN each event (stratified), so every event keeps its
-  own weight; metrics are rebuilt from summed per-origin totals (so pooled skill = 1 - total CRPS / total CRPS_clim).
-- Model, +ONI variant and climatology are resampled with the SAME origins, so differences are paired.
-- ONI effect for a model = crps_skill(+ONI) - crps_skill(univariate). Positive = ONI helps. Reported per event and pooled.
-
-Limits: two events are still two events. The pooled interval describes sampling noise over origins within those events;
-it does not say the result generalises to other El Ninos. Report per-event numbers next to the pooled one, and say when
-the sign differs between events.
+Origins are resampled within each event, so every event keeps its own weight. Report the per-event
+numbers next to the pooled one: two events are still two events.
 """
 from __future__ import annotations
 

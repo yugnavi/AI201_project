@@ -3,27 +3,15 @@
 Usage:
     python src/build_psa_regions.py
 
-Input : data/raw/psa/palay_ecosystem.csv   (production, mt; wide: one column per "<year> Quarter <q>")
-        data/raw/psa/palay_area.csv        (area harvested, ha; same layout; optional, python src/download_psa.py --area)
-Output: data/processed/psa_region_quarterly.csv   region, year, quarter, irrigated_mt, rainfed_mt, rainfed_share,
-                                                  irrigated_ha, rainfed_ha, irrigated_yield_tha, rainfed_yield_tha
-        data/processed/psa_region_rainfed_share.csv  region, rainfed_share (mean of full years 2021-2025), n_years
-        results/psa_check.txt                          consistency checks vs PSA's own region rows
+Input:  data/raw/psa/palay_ecosystem.csv (and palay_area.csv, optional)
+Output: data/processed/psa_region_quarterly.csv, psa_region_rainfed_share.csv, results/psa_check.txt
 
-Rules:
-* Region = sum of the province / city rows listed under it in the table (hierarchy is given by the
-  leading dots of the Geolocation label: 2 dots = region, 4 dots = province/city).
-* Negros Island Region (NIR, 2024+): its children are mapped back to the pre-2024 regions so the
-  series stays consistent (project convention): Negros Occidental (a/) + Bacolod City -> R06;
-  Negros Oriental (b/) + Siquijor (b/) -> R07. The NIR parent row itself is ignored.
-* ".." (not available) is NaN and is skipped in the sum (min_count=1), so a region-quarter is NaN only
-  if every child is NaN. Partial reporting is listed in the check file; verify before trusting 2026.
-* NCR has no palay rows in the table -> no exposure value (documented, not filled).
-* Area (ha) is aggregated the same way. Yield (t/ha) = production / area, computed ONLY over children
-  (provinces) where both production and area are reported for that quarter, then summed, so a province
-  missing in one table never inflates or deflates the regional yield. Never an average of province yields.
-  Yield is NaN where matched area is 0/NaN. The *_mt / *_ha columns keep the unmatched sums.
-* Rainfed share = rainfed / (irrigated + rainfed) of PRODUCTION, association with water source only.
+Notes:
+* A region is the sum of its provinces and cities (2 leading dots = region, 4 = province/city).
+* Negros Island Region children map back to the pre-2024 regions: R06 takes Negros Occidental and
+  Bacolod City, R07 takes Negros Oriental and Siquijor.
+* Yield is computed only over provinces where both production and area are reported.
+* NCR has no palay rows, so it has no exposure value.
 """
 from __future__ import annotations
 
@@ -154,7 +142,6 @@ def main() -> None:
     share.columns = ["rainfed_share", "n_years"]
     share.round(4).to_csv(OUT_S)
 
-    # ---- consistency checks vs PSA's own region rows (pre-NIR years, 2005-2022 annual totals)
     lines = ["PSA region aggregation check (sum of provinces vs PSA region row), annual totals",
              "rel. diff = (sum_of_children - region_row) / region_row; NIR remap applies to R06/R07 only from 2024", ""]
     regrow = L[L.kind == "region"].set_index(["eco", "region"])[qcols]

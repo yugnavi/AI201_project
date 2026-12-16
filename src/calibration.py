@@ -1,17 +1,10 @@
 """Calibration diagnostics for the backtest forecasts: Brier score, reliability, quantile coverage.
 
 Usage:
-    python src/calibration.py results/forecasts/*_E2015_*.parquet results/forecasts/*_E1997_*.parquet ...
+    python src/calibration.py results/forecasts/*_E2015_*.parquet results/forecasts/*_E1997_*.parquet
     python src/calibration.py FILES... --out results/scores_extra
 
-Diagnostics only. Nothing here feeds back into any model, setting or threshold (rules 4 and 5).
-
-Outputs (per model, run, horizon; pooled over the events in FILES, and per event):
-- brier: mean (p_drought - 1[SPI <= -1])^2, p_drought from score.prob_below (coarse: 9 quantiles, clipped to 0.05..0.95)
-- brier_skill: 1 - brier / brier_climatology (same cases). Positive = better than climatology.
-- mean_p vs obs_freq: does the model warn more often than droughts occur? (over-warning = mean_p > obs_freq)
-- cover80: share of observations inside [q0.1, q0.9] (nominal 0.80); below: share below q0.5 (nominal 0.50), a bias check
-- reliability table: forecast probability bins vs observed frequency (+ count)
+Diagnostics only. Nothing here feeds back into any model, setting or threshold.
 """
 from __future__ import annotations
 

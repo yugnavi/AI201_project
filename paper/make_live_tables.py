@@ -20,7 +20,6 @@ NAMES = {"climatology": "Climatology", "persistence": "Persistence", "lightgbm":
          "chronos2": "Chronos-2", "timesfm": "TimesFM 2.5", "timestral": "Timestral"}
 ORDER = ["climatology", "persistence", "lightgbm", "random_forest", "chronos2", "timesfm", "timestral"]
 
-# ---- Table: forecast by model and month
 rows = []
 for m in ORDER:
     for run in ("none", "oni"):
@@ -48,7 +47,6 @@ tab = r"""\begin{table}[t]
 """
 (ROOT / "paper" / "tab_live.tex").write_text(tab)
 
-# ---- Table: exposure
 e = pd.read_csv(ROOT / "results" / "exposure_2026-10.csv")
 e = e[e.exposure_index.notna()].sort_values("exposure_index", ascending=False)
 rows = []

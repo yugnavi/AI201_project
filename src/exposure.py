@@ -1,28 +1,13 @@
 """Exposure table: forecast drought probability x rainfed share of palay production, by region.
 
 Usage:
-    python src/exposure.py                       # uses the frozen live forecast if it exists, else the DRYRUN preview
+    python src/exposure.py                                    # live forecast, or the DRYRUN preview if missing
     python src/exposure.py --input results/live_forecast_2026-10.csv
 
-Inputs
-- live forecast CSV (src/live_forecast.py): region, target_month, model, run, quantiles, p_drought
-- data/processed/psa_region_rainfed_share.csv (src/build_psa_regions.py): rainfed share of palay production,
-  mean of the full years 2021-2025; and psa_region_quarterly.csv for mean annual rainfed volume.
-
-Rule (fixed before the live forecast is frozen; do not change after outcomes are known)
-- Headline probability  P = equal-weight mean of p_drought over the three learned models in their
-  UNIVARIATE runs (LightGBM, Chronos-2, TimesFM), averaged over the three target months.
-  Why: in the E2015 backtest the +ONI runs of the ML models were clearly worse than climatology at 2-3 months;
-  univariate runs were the safest. This choice is documented, not tuned on live outcomes.
-- Exposure index = P x rainfed share (primary, as in CLAUDE.md section 9). Rank 1 = highest.
-- Secondary: P x mean annual rainfed volume (tonnes), because a high share of a small production base
-  affects fewer farmers than a lower share of a large one.
-- Spread: min and max of P over ALL model/run combinations, and the climatology P, are shown so the
-  uncertainty is visible. Where P is not above climatology the forecast adds nothing to a climate-only prior.
-
-Caveats printed in the output: not an official warning (PAGASA is the authority); association with water source
-only, not causation; at 3 months no model beat climatology in the backtests; P is coarse (9 quantiles, clipped to
-[0.05, 0.95]); NCR has no PSA palay data and is not ranked.
+P is the equal-weight mean of p_drought over LightGBM, Chronos-2 and TimesFM in their univariate runs,
+averaged over the three target months. The univariate runs are used because the +ONI runs were worse
+than climatology at 2-3 months in the E2015 backtest. Exposure = P x rainfed share (rank 1 = highest).
+Association with water source, not causation. Not an official warning: PAGASA is the authority.
 """
 from __future__ import annotations
 

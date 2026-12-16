@@ -1,28 +1,13 @@
-"""Block-bootstrap confidence intervals for skill vs climatology (and detection skill).
+"""Block-bootstrap confidence intervals for skill vs climatology, and for detection skill.
 
 Usage:
     python src/bootstrap_ci.py results/forecasts/*_E2015_*.parquet results/forecasts/baselines_ml_E2015.parquet
     python src/bootstrap_ci.py FILES... --block 3 --reps 5000 --out results/scores
 
-What is resampled
-- The unit is the forecast ORIGIN MONTH. All regions of one origin stay together, because regions are
-  strongly correlated within a month (a drought hits many regions at once).
-- Origins are drawn in circular blocks of length --block (default 3), because neighbouring origins share
-  rainfall months and are autocorrelated. --block 1 gives the plain (too optimistic) iid-origin bootstrap.
-- Model and climatology are resampled TOGETHER (same origins), so the skill interval is paired.
-
-Reported per (event, horizon, model, run)
-- crps_skill, mae_skill = 1 - score_model / score_climatology, with 95% percentile interval and P(skill > 0)
-- peirce = hit rate - false alarm rate (alarm if P(SPI <= -1) >= 0.5, as in score.py), with 95% interval
-- auc = ROC AUC of P(SPI <= -1) (threshold-free discrimination, see score.py), with 95% interval, and
-  auc_minus_clim = AUC of the model minus AUC of climatology on the same resampled origins (paired).
-  AUC is not additive over origins, so it is recomputed from the case-level rows of each resample; it uses the
-  same resampled origins as the CRPS intervals, so adding it does not change any other column.
-- crps_skill_minus_ref: paired difference to a reference model (default lightgbm/none) with its 95% interval
-
-Limits (state them): with ~11 origins per event the intervals are wide; the bootstrap cannot add independent
-events. It describes sampling noise within one event, not how results would generalise to other El Ninos.
-The seed comes from config/experiment.yaml.
+Resamples forecast origin months in circular blocks. All regions of an origin stay together, and the
+model and climatology are resampled together, so the skill intervals are paired. --block 1 is the
+iid bootstrap, which is too optimistic. With about 11 origins per event the intervals are wide and
+describe sampling noise within one event only.
 """
 from __future__ import annotations
 

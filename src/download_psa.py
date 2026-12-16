@@ -1,23 +1,13 @@
-"""Download PSA palay production (irrigated vs rainfed, by province, by quarter) from OpenStat.
+"""Download PSA palay production (irrigated vs rainfed, by province, by quarter) from OpenStat, matrix 2E4EVCP0.
 
-Table: "Palay and Corn: Volume of Production in Metric Tons by Ecosystem/Croptype,
-        by Quarter, by Semester, by Region and by Province, 1987-2025"  (matrix 2E4EVCP0)
-Web:   https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2E__CS/0012E4EVCP0.px/
-
-Usage:
-    python src/download_psa.py            # try the PXWeb API (path NOT yet verified)
+    python src/download_psa.py            # try the PXWeb API (path not yet verified)
     python src/download_psa.py --show     # print the table's variables and values only
 
-If the API fails, download by hand (about 5 minutes):
-    1. Open the web URL above.
-    2. Ecosystem/Croptype: select ONLY "Palay Irrigated" and "Palay Rainfed"
-       (all 6 at once exceeds the 100,000-cell limit).
-    3. Geolocation: select all. Year: select all. Period: select Quarter 1-4 only.
+If the API fails, download by hand:
+    1. Open https://openstat.psa.gov.ph/PXWeb/pxweb/en/DB/DB__2E__CS/0012E4EVCP0.px/
+    2. Ecosystem/Croptype: only "Palay Irrigated" and "Palay Rainfed" (all six exceed the 100,000-cell limit).
+    3. Geolocation and Year: all. Period: Quarter 1-4 only.
     4. Choose "Comma delimited with heading" and save as data/raw/psa/palay_ecosystem.csv
-
-Output: data/raw/psa/palay_ecosystem.csv
-Caveats to handle later: province splits/merges (see the table's footnotes), revised quarters,
-preliminary latest year.
 """
 from __future__ import annotations
 

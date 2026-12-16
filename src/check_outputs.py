@@ -36,7 +36,6 @@ files = sorted((ROOT / "results" / "forecasts").glob("*.parquet"))
 fc = pd.concat([pd.read_parquet(f).assign(file=f.name) for f in files], ignore_index=True)
 log(f"{len(files)} parquet files, {len(fc)} rows; columns: {list(fc.columns)}")
 
-# ---- 1. integrity
 log("\n== 1. INTEGRITY ==")
 key = ["event", "region", "origin", "target_month", "horizon", "model", "run"]
 log("duplicate keys:", int(fc.duplicated(key).sum()))
@@ -77,7 +76,6 @@ for e, v in CFG["events"].items():
         ok = (g.o.min() == pd.Period(v["origin_start"], "M")) and (g.o.max() == pd.Period(v["origin_end"], "M"))
         log(f"  {e}: origins {g.o.min()}..{g.o.max()} matches config: {ok}")
 
-# ---- 2. independent re-score vs saved tables
 log("\n== 2. RE-SCORE vs results/scores/headline.csv ==")
 bt = fc[fc.event != "LIVE"].drop(columns=["o", "t", "file"])
 mon = load_monthly(MONTHLY_CSV)
@@ -90,7 +88,6 @@ log("rows compared:", len(m), "| max |dMAE|:", float((m.mae - m.mae_saved).abs()
     "| max |dCRPS|:", float((m.crps - m.crps_saved).abs().max()), "| saved-only/new-only rows:", len(saved) - len(m), len(hd) - len(m))
 hd.to_csv(TAB / "02_headline_recomputed.csv", index=False)
 
-# ---- 3. headline patterns
 log("\n== 3. HEADLINE (CRPS skill vs climatology; + = beats) ==")
 for e in ["E2015", "NEUTRAL"]:
     p = hd[hd.event == e].assign(mr=lambda d: d.model + "/" + d.run).pivot(index="mr", columns="horizon", values="crps_skill")
@@ -137,7 +134,6 @@ cov = pd.DataFrame(cov).round(2)
 cov.to_csv(TAB / "06_interval_coverage.csv")
 log("empirical coverage of 80% (nominal .80) and 40% (nominal .40) intervals:\n", cov.to_string())
 
-# ---- 4. where does skill come from: per region, per origin
 log("\n== 4. PER REGION / ORIGIN (E2015) ==")
 br = sc.add_skill(sc.summarize(df, ["event", "region", "horizon", "model", "run"]), ["event", "region", "horizon", "model", "run"])
 br.to_csv(TAB / "07_by_region_recomputed.csv", index=False)
@@ -173,7 +169,6 @@ ac = pd.DataFrame({h: [S[c].loc["1985":"2014"].autocorr(h) for c in S] for h in 
 ac.to_csv(TAB / "09_spi3_autocorr_1985_2014.csv")
 log("\nSPI-3 autocorrelation (1985-2014, ref window): mean by lag", ac.mean().round(2).to_dict())
 
-# ---- 5. live forecast sanity
 log("\n== 5. LIVE FORECAST (DRY RUN) ==")
 lv = pd.read_csv(ROOT / "results" / "live_forecast_2026-10.DRYRUN.csv")
 log("rows", len(lv), "| regions", lv.region.nunique(), "| models/runs", sorted(set(zip(lv.model, lv.run))),

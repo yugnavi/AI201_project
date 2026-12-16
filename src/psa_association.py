@@ -1,40 +1,13 @@
-"""Rainfed vs irrigated palay response to rainfall anomalies: an ASSOCIATION check, not a causal estimate.
+"""Rainfed vs irrigated palay response to rainfall: an association check, not a causal estimate.
 
 Usage:
     python src/psa_association.py [--out results/scores_extra] [--reps 2000]
 
-Question (CLAUDE.md section 9): when a region-quarter is anomalously dry, does rainfed palay production fall
-more than irrigated palay production in the same region-quarter?
-
-PRIMARY SPECIFICATION (fixed here, in the code, before any estimate was looked at)
-  D[r,q,y] = dlog(rainfed[r,q,y]) - dlog(irrigated[r,q,y]),   dlog(x[y]) = log x[y] - log x[y-1]   (year on year, same quarter)
-  D[r,q,y] = a[r,q] + g * SPI3_lag1[r,q,y] + e
-  - a[r,q]: region x quarter fixed effects (absorbs level differences and seasonal growth-rate gaps)
-  - SPI3_lag1: SPI-3 of the calendar quarter BEFORE the harvest quarter (the growing season, a proxy; PSA reports by
-    harvest quarter, no planting dates)
-  - g > 0 means rainfed production falls MORE than irrigated when the preceding quarter is dry
-  - differencing rainfed against irrigated in the same region-quarter-year removes shocks common to both
-    (typhoons, prices, policy, reporting changes); year-on-year differencing removes slow trends
-  - SEs clustered by year (droughts hit many regions at once) -- primary; by region also reported; and a
-    pairs-cluster bootstrap over years (percentile CI).
-DECOMPOSITION (secondary, specified here before any yield estimate was looked at; needs data/raw/psa/palay_area.csv)
-  Same design and same SPI3_lag1 regressor, different outcomes, from the matched region aggregates
-  (src/build_psa_regions.py):
-    D_yield = dlog(rainfed yield) - dlog(irrigated yield)      (t/ha: production / area over matched provinces)
-    D_area  = dlog(rainfed area)  - dlog(irrigated area)       (ha harvested)
-  Production = area x yield, so D is approximately D_area + D_yield: the split says whether a rainfed shortfall in dry
-  seasons comes through lower yield (crop water stress) or less area harvested (failed/abandoned/unplanted fields).
-  Reported separately for each ecosystem as well. Written to results/scores_extra/psa_yield_association.csv; the primary
-  table and psa_association.csv are NOT changed by this block.
-ROBUSTNESS (reported, not selected on): SPI3 of the harvest quarter itself; adding year fixed effects; sample from
-  1990; each ecosystem separately.
-SPI here uses a FIXED 1991-2020 reference. This is a descriptive association over the whole record, NOT a forecast, so
-the forecast-leakage rule (reference = 30 years before the event window) does not apply; do not reuse these SPI
-values as forecast inputs or targets.
-
-Limits to state: PSA is by harvest quarter; the primary spec mixes area and yield (the decomposition separates them);
-irrigated and rainfed shares are reported by the statistics office and may be revised; 16 regions (NCR has no palay);
-SPI3 from ERA5 at 1-3 points per region; association only.
+Primary spec: year-on-year dlog(rainfed) - dlog(irrigated), regressed on SPI-3 of the previous quarter,
+with region x quarter fixed effects. SEs clustered by year, plus a pairs-cluster bootstrap.
+The yield/area decomposition and robustness checks are secondary.
+SPI here uses a fixed 1991-2020 reference: these values are descriptive and must not be used as
+forecast inputs or targets.
 """
 from __future__ import annotations
 
@@ -184,7 +157,6 @@ def main() -> None:
     res["t_year"] = res["coef"] / res["se_year"]
     res.to_csv(out / "psa_association.csv", index=False)
 
-    # ---- secondary: decomposition of the rainfed-minus-irrigated gap into yield and area (see docstring)
     if "D_yield" in d.columns:
         rows.clear()
         add("DECOMP: D (production) ~ SPI_lag1, same sample as yield/area", d.dropna(subset=["D", "D_yield", "D_area"]),
