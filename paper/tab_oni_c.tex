@@ -1,0 +1,17 @@
+\begin{table}[t]
+\caption{Does Adding El Ni\~no Strength (ONI) Help at 3 Months? (Blue Helps, Red Hurts)}
+\label{tab:oni}
+\centering\small
+\renewcommand{\arraystretch}{1.08}
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Model} & 97--98 & 09--10 & 15--16 & 18--19 & 23--24 & Pooled \\ \hline
+LightGBM & \cellcolor[rgb]{0.643,0.776,0.920}0.32 & \cellcolor[rgb]{0.721,0.825,0.937}0.25 & \cellcolor[rgb]{0.900,0.380,0.320}$-$0.73 & \cellcolor[rgb]{0.808,0.880,0.957}0.17 & \cellcolor[rgb]{0.977,0.855,0.841}$-$0.14 & \cellcolor[rgb]{0.971,0.982,0.993}0.03 \\ \hline
+Random forest & \cellcolor[rgb]{0.683,0.802,0.929}0.28 & \cellcolor[rgb]{0.765,0.852,0.947}0.21 & \cellcolor[rgb]{0.900,0.380,0.320}$-$0.78 & \cellcolor[rgb]{0.779,0.861,0.950}0.20 & \cellcolor[rgb]{0.951,0.697,0.668}$-$0.29 & \cellcolor[rgb]{0.996,0.975,0.972}$-$0.02 \\ \hline
+Chronos-2 & \cellcolor[rgb]{0.813,0.883,0.958}0.17 & \cellcolor[rgb]{0.774,0.859,0.949}0.20 & \cellcolor[rgb]{0.998,0.987,0.986}$-$0.01 & \cellcolor[rgb]{0.944,0.965,0.987}0.05 & \cellcolor[rgb]{0.855,0.909,0.967}0.13 & \cellcolor[rgb]{0.866,0.916,0.970}0.12$^{*}$ \\ \hline
+TimesFM 2.5 & \cellcolor[rgb]{0.634,0.771,0.918}0.33 & \cellcolor[rgb]{0.823,0.889,0.960}0.16 & \cellcolor[rgb]{0.995,0.997,0.999}0.00 & \cellcolor[rgb]{0.939,0.962,0.986}0.05 & \cellcolor[rgb]{0.793,0.870,0.954}0.19 & \cellcolor[rgb]{0.805,0.878,0.956}0.17$^{*}$ \\ \hline
+Timestral & \cellcolor[rgb]{0.773,0.858,0.949}0.20 & \cellcolor[rgb]{0.793,0.870,0.954}0.19 & \cellcolor[rgb]{0.915,0.947,0.981}0.08 & \cellcolor[rgb]{0.965,0.978,0.992}0.03 & \cellcolor[rgb]{0.782,0.863,0.951}0.20 & \cellcolor[rgb]{0.831,0.894,0.962}0.15$^{*}$ \\ \hline
+\end{tabular}\end{adjustbox}
+\par\smallskip{\footnotesize Each value is the model's 3-month skill with ONI minus its skill without ONI (0 = no change, positive = ONI helps, negative = ONI hurts). $^{*}$ marks a pooled effect whose 95\% interval is above zero (otherwise it could be chance). TimesFM receives ONI in a simpler way than the other two foundation models.}
+\end{table}

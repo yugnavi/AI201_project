@@ -1,0 +1,198 @@
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.8cm]{geometry}
+\usepackage{amssymb,booktabs,xcolor,enumitem,array,fontspec}
+\usepackage[most]{tcolorbox}
+\usepackage{hyperref}
+\definecolor{pri}{HTML}{2F6A35}\definecolor{sec}{HTML}{D6E7CF}\definecolor{ter}{HTML}{FFF1C2}
+\hypersetup{colorlinks=true,urlcolor=pri}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+\newtcolorbox{key}[1][]{colback=sec,colframe=pri,boxrule=0.6pt,arc=3pt,left=6pt,right=6pt,top=4pt,bottom=4pt,#1}
+\newtcolorbox{warn}{colback=ter,colframe=orange!70!black,boxrule=0.6pt,arc=3pt,left=6pt,right=6pt,top=4pt,bottom=4pt}
+\newcommand{\sect}[1]{\vspace{6pt}{\Large\bfseries\color{pri}#1}\par\vspace{-2pt}{\color{pri}\hrule height 1pt}\vspace{4pt}}
+\newcommand{\sub}[1]{{\large\bfseries #1}\par}
+\newcommand{\chk}{$\square$\ }
+\begin{document}
+\begin{center}
+{\Huge\bfseries\color{pri} Reviewer}\\[2pt]
+{\large Super El Ni\~no Drought Early Warning (Philippines)}\\
+{\large AI 201 mini-project \,|\, 2-day review for Dec 2, 2026}\\[2pt]
+{\small Zero-shot time series foundation models vs.\ machine learning, with a frozen live forecast}
+\end{center}
+
+\begin{warn}\small
+Numbers come from \texttt{paper/tab\_skill.tex}, \texttt{tab\_oni.tex}, \texttt{tab\_detect.tex}, \texttt{paper/numbers.txt} and the earlier verified deck. Before reciting a number in class, check it against the paper. If you don't know, say ``I'd have to check the table''. Never invent one.
+\end{warn}
+
+\sect{1. The 30-second pitch (memorise word for word)}
+\begin{key}
+A very strong El Ni\~no is underway. I tested whether cheap pretrained time-series models (Chronos-2, TimesFM 2.5, Timestral), used \emph{without any training on my data}, can forecast regional drought in the Philippines 1--3 months ahead, compared with LightGBM, random forest, climatology and persistence. Drought means SPI-3 $\le -1$. I backtested on the 2015--16 and 1997--98 El Ni\~nos plus a neutral window, then froze a live forecast for Nov 2026--Jan 2027. Findings: every model beats climatology at 1 month; none does at 3 months in 2015--16; adding ONI helps or hurts depending on the event and the model. I do \textbf{not} forecast El Ni\~no, and this is \textbf{not} an official warning.
+\end{key}
+
+\sub{Research questions (RQ)}
+\begin{enumerate}[nosep,leftmargin=*]
+\item How well do zero-shot TSFMs forecast regional SPI-3 at 1--3 months vs.\ ML vs.\ baselines in past Super El Ni\~nos?
+\item Does adding ONI help, and is it TSFMs or ML that gain more?
+\item Which regions get usable warning, and which rainfed-rice areas are most exposed?
+\item Live test: what do models forecast for Nov 2026--Jan 2027? (Scored after Dec 2, as data arrive.)
+\end{enumerate}
+
+\sub{What you may and may not claim}
+\begin{tabular}{@{}p{8.2cm}p{8.2cm}@{}}
+\textbf{\color{pri}OK to say} & \textbf{\color{red!70!black}Never say}\\
+Philippine, Super-El-Ni\~no-focused benchmark of TSFMs vs.\ ML & ``I forecast El Ni\~no'' (agencies do; I use ONI as input)\\
+Timestamped live forecast + rainfed-rice exposure layer & ``This is a warning'' (PAGASA is the authority)\\
+``Drought early warning'' & ``Rice yield prediction''\\
+``No model beats climatology at 3 months'' is a valid finding & ``First TSFM drought forecasting'' (KDD/IJCAI 2026 exist)\\
+\end{tabular}
+
+\sect{2. The pipeline in six steps (be able to draw this)}
+\begin{enumerate}[leftmargin=*]
+\item \textbf{Data.} ERA5 daily rain and temperature via Open-Meteo, averaged over 1--3 points per region (17 regions). ONI from NOAA CPC. PSA palay data (irrigated vs.\ rainfed) for exposure.
+\item \textbf{SPI-3.} Monthly rain $\to$ 3-month sum $\to$ gamma fit on a 30-year reference \emph{before} each event $\to$ standard-normal score. SPI-3 $\le -1$ = drought.
+\item \textbf{Origins.} For each month $t$ in the window the model sees data up to $t$ and forecasts $t{+}1,t{+}2,t{+}3$. 11 origins $\times$ 17 regions = \textbf{187 forecasts per cell}.
+\item \textbf{Models.} Climatology, persistence, LightGBM, random forest (trained, refit once per event on pre-window data) and Chronos-2, TimesFM 2.5, Timestral (zero-shot, 240-month context). Each runs with SPI only and with SPI+ONI.
+\item \textbf{Scoring.} Median = point forecast; quantiles 0.1--0.9. MAE, CRPS, CRPS skill vs.\ climatology, hit rate, false-alarm rate, Peirce, 95\% block bootstrap.
+\item \textbf{Live + exposure.} Freeze code and data hash (SHA-256 manifest), publish release, forecast Nov--Jan. Exposure = P(drought) $\times$ rainfed palay share.
+\end{enumerate}
+
+\sect{3. Leakage controls (the most likely probe)}
+\begin{tabular}{@{}>{\bfseries}p{3.6cm}p{13cm}@{}}
+SPI reference & Fitted only on the 30 years before each event window, never on the full series. The event cannot define its own ``normal''.\\
+Origins & Inputs end at origin month $t$; targets are $t{+}1..t{+}3$.\\
+ONI lag & ONI for month $m$ uses SST from $m{+}1$, so at origin $t$ only ONI up to $t{-}1$ is allowed.\\
+ML refit & ML models fitted once per event on targets before the window; no tuning on test windows. TSFM settings fixed before any test score.\\
+Live forecast & Code and data hashed, then forecast, then published before outcomes are known. File is never edited.\\
+\end{tabular}
+
+\begin{warn}\small
+\textbf{Disclose, don't hide:} (a) the backtest isn't provably zero-shot, since TSFM pretraining data may include these periods; the live forecast is the only test that cannot be in pretraining. (b) The 1997--98 window was added after the 2015--16 and neutral scores were seen; no setting was changed. (c) The first 2015--16 scores used 11 of 17 regions before the 17-region reruns. (d) 1982--83 isn't run: ERA5 rainfall is less reliable before about 1979 and TSFMs need 240 months of context.
+\end{warn}
+
+\sect{4. Glossary (say each in one plain sentence)}
+\begin{tabular}{@{}>{\bfseries}p{3.3cm}p{13.3cm}@{}}
+\toprule
+SPI-3 & Rain over 3 months compared with normal for that calendar month, in standard deviations. $\le -1$: drought.\\
+ONI & Ocean temperature anomaly index for El Ni\~no. An input here, not a target.\\
+Zero-shot TSFM & Model pretrained on many series; used for forecasting without training or tuning on my data.\\
+Climatology & ``A normal year'' forecast; the benchmark for skill.\\
+Persistence & ``Next months look like now''.\\
+Quantile forecast & A forecast as a spread (0.1--0.9), not one number.\\
+MAE & Mean absolute error of the median forecast.\\
+CRPS & Error score for the whole probabilistic forecast; lower is better.\\
+CRPS skill & $1-\text{CRPS}_{model}/\text{CRPS}_{clim}$. $>0$ better than climatology, $0$ equal, $<0$ worse. Example: 2015--16, 1 month, climatology CRPS 0.602, skill 0.39 $\Rightarrow$ model CRPS $\approx$ 0.37.\\
+Hit rate / false-alarm rate & Share of real droughts flagged / share of non-droughts wrongly flagged (alarm at P $\ge 0.5$).\\
+Peirce score & Hit rate $-$ false-alarm rate. 0 means no skill over chance.\\
+Block bootstrap & Resample 3-month blocks of origins for a 95\% interval, keeping neighbouring-month correlation. Describes noise inside one window only.\\
+Exposure & Forecast P(drought) $\times$ rainfed palay share. An association, not causation.\\
+\bottomrule
+\end{tabular}
+
+\sect{5. Results cheat sheet}
+\sub{CRPS skill vs.\ climatology (positive = better). Selected rows from Table II}
+\begin{center}\small
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{2015--16} & \multicolumn{3}{c}{1997--98}\\
+Model & Run & 1 mo & 2 mo & 3 mo & 1 mo & 2 mo & 3 mo\\
+\midrule
+Persistence & SPI & 0.25 & $-$0.12 & $-$0.47 & 0.55 & 0.35 & 0.18\\
+LightGBM & SPI & 0.39 & 0.13 & $-$0.04 & 0.55 & 0.32 & 0.15\\
+LightGBM & +ONI & 0.21 & $-$0.30 & $-$0.77 & 0.62 & 0.49 & 0.47\\
+Chronos-2 & SPI & 0.28 & 0.04 & $-$0.16 & 0.50 & 0.28 & 0.10\\
+TimesFM 2.5 & SPI & 0.36 & 0.10 & $-$0.15 & 0.53 & 0.30 & 0.12\\
+TimesFM 2.5 & +ONI & 0.37 & 0.11 & $-$0.14 & 0.62 & 0.52 & 0.45\\
+Timestral & SPI & 0.36 & 0.09 & $-$0.13 & 0.53 & 0.32 & 0.14\\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Read it like this:} (1) At 1 month everything beats climatology in both events. (2) Skill falls with horizon; at 3 months in 2015--16 no model beats climatology. (3) In 1997--98 skill stays higher, but persistence matches the best SPI-only models at 1 month (0.55). (4) 1-month skill is partly overlap: SPI-3 windows share two of three months. (5) Neutral 2012--13, 1 month: 0.23--0.31.
+
+\sub{ONI effect = skill with ONI minus skill without (3 months, 95\% interval)}
+\begin{center}\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & 2015--16 & 1997--98 & Pooled\\
+\midrule
+LightGBM & $-$0.73 [$-$1.04, $-$0.40] & 0.32 [$-$0.04, 0.56] & $-$0.04 [$-$0.34, 0.19]\\
+Chronos-2 & $-$0.01 [$-$0.18, 0.17] & 0.17 [0.09, 0.25] & 0.11 [0.02, 0.19]\\
+TimesFM 2.5 & 0.00 [$-$0.12, 0.12] & 0.33 [0.13, 0.47] & 0.22 [0.07, 0.33]\\
+Timestral & 0.08 [0.01, 0.16] & 0.20 [0.13, 0.26] & 0.16 [0.10, 0.21]\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{key}\small
+\textbf{Story:} ONI hurts LightGBM in 2015--16 and helps in 1997--98, so one pooled number hides the sign flip (pooled interval covers 0). For the foundation models the pooled effect is positive with intervals above 0. \textbf{Why LightGBM flips:} trained +ONI models alarm widely (3-month hit/false alarm 0.90/0.74 in 2015--16). That pays off only when drought is widespread: 120/187 three-month cases in 1997--98 vs.\ 30/187 in 2015--16. This describes two events; it is not a causal mechanism. \textbf{Caveat:} TimesFM gets ONI carried forward (last known value), not as a native covariate, so the ONI comparison is not like-for-like.
+\end{key}
+
+\sub{Detection insight (hit/false-alarm at P $\ge 0.5$, 2015--16, 3 months)}
+SPI-only models almost never alarm at 3 months (LightGBM 0.00/0.00; Chronos-2 0.03/0.03). They are quiet, not accurate. Only +ONI trained models alarm, and they do so broadly (LightGBM 0.90/0.74).
+
+\sub{Regional picture}
+Regional skill ranks barely agree between events: Spearman 2015--16 vs.\ 1997--98 is $-0.01$ (1 mo), $-0.44$ (2 mo), $0.08$ (3 mo). At 3 months only 2 of 17 regions beat climatology in 2015--16, vs.\ 17 of 17 in 1997--98. The regional differences are the policy result.
+
+\sect{6. Live forecast and exposure}
+\begin{itemize}[nosep,leftmargin=*]
+\item Data through 2026-10; frozen 2026-11-29 with a SHA-256 manifest; released on GitHub as \texttt{live-forecast-2026-10}. Not scored yet; scoring starts as ERA5 months arrive (about mid-2027).
+\item Mean P(drought) for Nov: 0.28--0.37 across models vs.\ 0.16 climatology. Highest: BARMM 0.69, R12 0.70.
+\item Exposure top five: BARMM 0.498 (0.69 $\times$ 72\% rainfed), R09 0.187, R08 0.187, R13 0.159, R06 0.155. R12 has the highest P but only 17\% rainfed share. NCR has no palay data.
+\item Read the January column against climatology: no model beat it at 3 months in 2015--16.
+\end{itemize}
+
+\sect{7. Limitations (state them before you're asked)}
+ERA5 tropical rainfall bias; only 1--3 points per region (not rice-area averages); few independent Super El Ni\~nos (two backtests plus one neutral); 11 origins per window, no multiple-comparison adjustment, no significance test between models; SPI ignores temperature (SPEI later); PSA exposure is association; the live forecast covers one event; pretraining overlap cannot be excluded. Next steps: CHIRPS, SPEI, PAGASA outlook comparison, fine-tuning, formal rainfed vs.\ irrigated test, live scoring.
+
+\newpage
+\sect{8. Self-test (cover the answers on the next pages)}
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item In one sentence, what does SPI-3 $\le -1$ mean?
+\item Why is the SPI reference fitted only on the 30 years before each event?
+\item Why is ONI limited to $t{-}1$ at origin $t$?
+\item Is the backtest truly zero-shot? What is the clean test?
+\item What does a CRPS skill of $-0.16$ mean?
+\item Which models beat climatology at 3 months in 2015--16?
+\item Why does ONI help in 1997--98 but hurt LightGBM in 2015--16?
+\item Is the ONI comparison fair for TimesFM? Why not?
+\item Why is BARMM ranked first for exposure when R12 has higher P?
+\item Why is 1-month skill not fully impressive?
+\item Are the model differences statistically significant?
+\item Why isn't 1982--83 in the backtest?
+\item Can PAGASA or a local office use this as a warning?
+\item Why no fine-tuning, CHIRPS or PAGASA comparison?
+\item Why can SPI-only models look good on CRPS but have hit rate $\approx 0$?
+\item What was disclosed about the order in which windows were scored?
+\end{enumerate}
+
+\sect{9. Model answers}
+\begin{enumerate}[leftmargin=*,itemsep=3pt]
+\item Rainfall over the past 3 months is at least one standard deviation below normal for that calendar month.
+\item So the event can't define its own ``normal'' and leak future information into the target.
+\item ONI for month $m$ uses SST from month $m{+}1$, so using ONI at $t$ would peek into the future.
+\item Not provably: no fine-tuning and pinned settings, but pretraining may include those periods (not checked). The live forecast is the only test that can't have been in pretraining.
+\item The model is worse than climatology by 16\% of climatology's CRPS (about 0.16 CRPS-skill units).
+\item None. The best 3-month values in 2015--16 are LightGBM SPI ($-0.04$) and random forest SPI ($-0.05$); foundation models are $-0.06$ to $-0.17$; persistence is $-0.47$; the +ONI trees are worst ($-0.77$, $-0.83$).
+\item Trained +ONI models alarm widely; this pays off only when drought is widespread (120/187 in 1997--98 vs.\ 30/187 in 2015--16). Description of two events, not a mechanism.
+\item No. Chronos-2 and Timestral take ONI as a native past covariate; TimesFM's covariate path needs future covariates, so last known ONI is carried forward.
+\item Exposure = P $\times$ rainfed share: BARMM $0.69\times 72\% = 0.498$; R12 $0.70\times 17\%$ is much lower. It's an association-based prioritisation.
+\item Every model beats climatology at 1 month, but persistence matches the best in 1997--98 and SPI-3 windows overlap by two of three months.
+\item Not tested between models. Intervals exist for skill and ONI effect, from 11 origins per window, no multiple-comparison adjustment.
+\item ERA5 rainfall is less reliable before about 1979, and TSFMs need 240 months of context.
+\item No. It is research on early-warning skill; PAGASA is the authority. Read the January 2027 column against climatology.
+\item Out of scope for the pilot: compute, tiny validation data, and it removes the ``off-the-shelf'' premise. Listed as next steps.
+\item CRPS rewards well-calibrated spread even without sharp calls, while the alarm rule needs P $\ge 0.5$ on drought. SPI-only models almost never reach that at 3 months (interpretation; check the calibration table before stating it as fact).
+\item 1997--98 was added after the 2015--16 and neutral scores were seen (no setting changed); first 2015--16 scores used 11 of 17 regions before reruns.
+\end{enumerate}
+
+\sect{10. Two-day checklist}
+\textbf{Day 1 (Mon Nov 30), about 3 h}\\
+\chk 20 min: say Section 1 aloud until you don't need to look.\\
+\chk 40 min: read \texttt{paper/main.tex} Introduction, Methods, Limitations; one-sentence summary per paragraph.\\
+\chk 30 min: Section 5 tables; close the paper and explain each row/column.\\
+\chk 30 min: \texttt{python src/spi.py}; read \texttt{src/spi.py} and \texttt{src/folds.py}; say what each leakage assert protects.\\
+\chk 40 min: timed run-through of the deck using the speaker notes (target under 9:30).\\[4pt]
+\textbf{Day 2 (Tue Dec 1), about 2 h}\\
+\chk 30 min: Section 8 out loud, then check Section 9.\\
+\chk 30 min: have someone cross-examine you; redo the ones you missed.\\
+\chk 30 min: second timed rehearsal; cut any slide part you stumble on.\\
+\chk 30 min: reread Sections 1 and 7 and the ``Never say'' list.\\[4pt]
+\textbf{Safe answers when you don't know:} ``I didn't test that; it's in the next steps.'' / ``That needs the 2027 observations, so it isn't scored yet.'' / ``I'd have to check the table.''
+\end{document}
