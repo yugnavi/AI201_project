@@ -13,6 +13,7 @@ files. Everything added after the freeze lives here or in new result files, and 
 | `pooled_extra.py` | frozen pooled block bootstrap over five El Nino windows incl. ONI baselines | `results/scores_extra_events/` |
 | `overlap_test.py` | skill on rainfall shuffled across years (overlap-only level) | `results/scores_extra/overlap_test.csv` |
 | `score_live_nov.py` | interim scoring of the frozen forecast for 2026-11 | `results/live_score_2026-11.csv`, `data/raw/weather_live_addendum/` |
+| `score_live.py --month YYYY-MM` | same scoring for any target month (Nov 2026 to Jan 2027); `--check` compares with an existing score file | `results/live_score_<month>.csv`, `results/live_obs_<month>.csv` |
 | `make_final_tables.py` | multi-event paper tables and `paper/extra_numbers.txt` | `paper/tab_skill_c.tex`, `paper/tab_oni_c.tex` |
 
 Order: `run_extra.py src/baselines_ml.py --event E...` -> `run_extra_tsfm.sh` -> `oni_baselines.py --event E...` ->
