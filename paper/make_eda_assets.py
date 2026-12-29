@@ -2,7 +2,7 @@
 
     .venv/bin/python paper/make_eda_assets.py
 
-Writes paper/figures/fig_eda.pdf, paper/tab_eda.tex and paper/eda_numbers.txt.
+Writes paper/figures/fig_eda4.pdf, paper/tab_eda.tex and paper/eda_numbers.txt.
 """
 import sys
 from pathlib import Path
@@ -30,7 +30,8 @@ out = []
 
 plt.rcParams.update({"font.size": 7.5, "axes.spines.top": False, "axes.spines.right": False,
                      "font.family": "serif"})
-fig, ax = plt.subplots(1, 3, figsize=(7.2, 2.15))
+fig, grid = plt.subplots(2, 2, figsize=(7.2, 4.6))
+ax = [grid[0, 0], grid[0, 1], grid[1, 0]]
 
 # (a) share of regions in drought, by month of the window, per event
 style = {"E1997": ("#D55E00", "1997–98"), "E2015": ("#0072B2", "2015–16"), "NEUTRAL": ("#7f7f7f", "Neutral 2012–13")}
@@ -96,8 +97,25 @@ ax[2].legend(frameon=False, fontsize=6.5, loc="lower right")
 ax[2].set_title("(c) ONI–SPI-3 correlation", fontsize=8)
 out.append("(c) mean r by month: " + ", ".join(f"{m}:{v:.2f}" for m, v in zip(x, mean.values)))
 out.append("(c) Jul-Sep mean r: %.2f; Jan-May mean r: %.2f" % (mean.loc[["7", "8", "9"]].mean(), mean.loc[["1", "2", "3", "4", "5"]].mean()))
-fig.tight_layout(pad=0.4, w_pad=0.8)
-fig.savefig(P / "figures" / "fig_eda.pdf")
+# (d) annual rain and mean temperature, 5-year centred means, per region (grey) and 17-region mean (black)
+spec = grid[1, 1].get_subplotspec()
+grid[1, 1].remove()
+top, bottom = spec.subgridspec(2, 1, hspace=0.12).subplots(sharex=True)
+temp_ann = rm.pivot(index="month", columns="region", values="tmean_c").reindex(rain.index)
+temp_ann = temp_ann.groupby(temp_ann.index.year).mean().loc[1940:2025]
+for a_, series, lab in [(top, ann, "Rain (mm/yr)"), (bottom, temp_ann, "Temp. (°C)")]:
+    sm = series.rolling(5, center=True, min_periods=5).mean()
+    a_.plot(sm.index, sm.values, color="0.7", lw=0.5)
+    a_.plot(sm.index, sm.mean(axis=1), color="k", lw=1.3)
+    a_.axvline(1979, color="k", ls=":", lw=0.8)
+    for y in (1982, 1997, 2015):
+        a_.axvspan(y - 0.5, y + 0.5, color="#E69F00", alpha=0.3, lw=0)
+    a_.set_ylabel(lab)
+    a_.set_xlim(1940, 2025)
+top.set_title("(d) Annual rainfall and temperature", fontsize=8)
+bottom.set_xlabel("Year")
+fig.tight_layout(pad=0.4, w_pad=0.8, h_pad=1.0)
+fig.savefig(P / "figures" / "fig_eda4.pdf")
 
 sys.path.insert(0, str(ROOT / "extra"))
 import run_extra  # noqa: E402,F401  (adds E2009, E2018, E2023, RECENT to the event dict, in memory only)
